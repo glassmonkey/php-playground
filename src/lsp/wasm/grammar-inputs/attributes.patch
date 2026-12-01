@@ -1,0 +1,30 @@
+--- a/src/settings.rs
++++ b/src/settings.rs
+@@ -8,6 +8,8 @@
+     ///
+     /// This corresponds to PHP's `short_open_tag` ini directive.
+     pub enable_short_tags: bool,
++    /// Whether #[ opens an attribute rather than a hash comment.
++    pub enable_attributes: bool,
+ }
+ 
+ /// Settings for the parser.
+@@ -25,6 +27,6 @@
+ 
+ impl Default for LexerSettings {
+     fn default() -> Self {
+-        Self { enable_short_tags: true }
++        Self { enable_short_tags: true, enable_attributes: true }
+     }
+ }
+--- a/src/lexer/mod.rs
++++ b/src/lexer/mod.rs
+@@ -451,7 +451,7 @@
+                     [b'>', b'>', ..] => (TokenKind::RightShift, 2),
+                     [b'>', b'=', ..] => (TokenKind::GreaterThanEqual, 2),
+                     [b':', b':', ..] => (TokenKind::ColonColon, 2),
+-                    [b'#', b'[', ..] => (TokenKind::HashLeftBracket, 2),
++                    [b'#', b'[', ..] if self.settings.enable_attributes => (TokenKind::HashLeftBracket, 2),
+                     [b'|', b'=', ..] => (TokenKind::PipeEqual, 2),
+                     [b'|', b'|', ..] => (TokenKind::PipePipe, 2),
+                     [b'/', b'=', ..] => (TokenKind::SlashEqual, 2),

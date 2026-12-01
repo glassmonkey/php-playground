@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "version": "1.58.2",
+  "archiveSHA": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
+  "patchSHA": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
+  "expectedSetSHA": "aec63141b2ffcf47ececd56a5ac3ae82cef0cf5a8fc6bf4354fb17637a65133b",
+  "runtimePatchSHA": "15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4",
+  "runtimeFileManifestSHA": "70235e662b3f6f5149524bc2b7de484452537924bbe51e8be52b1b0d213921d9",
+  "files": {
+    "attributes.patch": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
+    "mago-syntax-1.58.2.crate": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
+    "mago.expected.json": "aec63141b2ffcf47ececd56a5ac3ae82cef0cf5a8fc6bf4354fb17637a65133b",
+    "native-probe.expected.json": "19f5ac3eecbe181553e65eecac559be9785c99f31a45ee9a6c7e9ec2e5abdcae",
+    "workspace.py": "ea5a898f645be1be98583fd41783e5418f3ef5cec7eca89070e253572a2f4dc4"
+  },
+  "scope": "Fixed two-file lexer setting patch in a private build workspace; no registry/cache rewrite, version upgrade, or product root Cargo."
+}

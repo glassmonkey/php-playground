@@ -470,3 +470,49 @@ test('on-type closed and namespace regression rows preserve all independent cell
         assert.throws(()=>decodePositionFixtureRows('bad\trow\n',count,columns));
     }
 });
+
+for (const scenario of [
+    {name:'valid metadata reaches artifact I/O',change:()=>{},valid:true},
+    {name:'missing grammar manifest',change:p=>{delete p.grammarInputs.manifestSha256;}},
+    {name:'old source patch',change:p=>{p.source.appliedPhaseBPatchSha256='c84d503fd29f10582c49dd3d81658d35a8109cd115f5ac01a410b2e15da0b9cf';}},
+    {name:'old file manifest',change:p=>{p.source.appliedFileManifestSha256='aca5593866c4c8f5c53a83460cf80ecc706df90fe7bc40465c0b1123327f03ee';}},
+    {name:'different dependency archive',change:p=>{p.grammarInputs.archiveSha256='0'.repeat(64);}},
+    {name:'different normalized lock',change:p=>{p.grammarInputs.workspaceLockSha256='0'.repeat(64);}},
+    {name:'different dependency version',change:p=>{p.grammarInputs.magoVersion='1.58.3';}},
+    {name:'missing workspace proof',change:p=>{delete p.grammarInputs.workspaceExpectedSha256;}},
+    {name:'wrong phase',change:p=>{p.phase='A';}},
+]) {
+    test(`grammar WASI input guard: ${scenario.name}`,()=>{
+        const directory=mkdtempSync(path.join(tmpdir(),'phpantom-grammar-meta-'));
+        const manifest={phase:'B',phpTarget:'8.0',buildIdentity:'metadata-fixture',
+            source:{commit:'49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668',archiveSha256:'f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d',cargoLockSha256:'0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d',appliedPhaseBPatchSha256:currentPatch,appliedFileManifestSha256:currentFileManifest},
+            stubs:{commit:'2049ca3cfa1feabf52db074108fe776a5713cf02'},
+            grammarInputs:{manifestSha256:'66af575a01edf8ad44bf2d3c49f73603df3f6e8ca29957e9b026c6423d2aa6a6',archiveSha256:'d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8',patchSha256:'5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f',magoVersion:'1.58.2',workspaceExpectedSha256:'a'.repeat(64),workspaceLockSha256:'49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b'},
+            artifact:{file:'deliberately-absent.wasm',bytes:0,sha256:'0'.repeat(64)}};
+        scenario.change(manifest);
+        const input=path.join(directory,'provenance.json');
+        writeFileSync(input,JSON.stringify(manifest));
+        const actual=spawnSync(process.execPath,[path.join(moduleDir,'grammar-policy-test.mjs'),input],{encoding:'utf8'});
+        writeFileSync(path.join(directory,'stdout'),actual.stdout);
+        writeFileSync(path.join(directory,'stderr'),actual.stderr);
+        assert.equal(actual.status,1);
+        if(scenario.valid){
+            assert.match(actual.stderr,/ENOENT/);
+            assert.doesNotMatch(actual.stderr,/ERR_ASSERTION/);
+        }else{
+            assert.match(actual.stderr,/ERR_ASSERTION/);
+            assert.doesNotMatch(actual.stderr,/ENOENT/);
+        }
+    });
+}
+
+test('unified patch context markers preserve pins while added source whitespace is rejected',async()=>{
+    const {validatePatchWhitespace}=await import('./patch-format.mjs');
+    for(const relative of ['patches/phase-b-versioned-target.patch','grammar-inputs/attributes.patch'])
+        assert.doesNotThrow(()=>validatePatchWhitespace(readFileSync(path.join(moduleDir,relative),'utf8')));
+    assert.doesNotThrow(()=>validatePatchWhitespace('--- a/a\n+++ b/a\n@@ -1 +1 @@\n \n+clean\n'));
+    assert.throws(()=>validatePatchWhitespace('--- a/a\n+++ b/a\n+source \n'),/Added source/);
+    assert.throws(()=>validatePatchWhitespace('+source\t\n'),/Added source/);
+    assert.throws(()=>validatePatchWhitespace('  \n'),/context/);
+    assert.throws(()=>validatePatchWhitespace('+source\r\n'),/LF/);
+});

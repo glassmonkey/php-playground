@@ -1,6 +1,6 @@
 {
-  "completePatchSha256": "c84d503fd29f10582c49dd3d81658d35a8109cd115f5ac01a410b2e15da0b9cf",
-  "fileCount": 64,
+  "completePatchSha256": "15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4",
+  "fileCount": 134,
   "files": [
     {
       "path": "build.rs",
@@ -15,12 +15,84 @@
       "sha256": "79cd22d952f1effa7070a81e6a36749f3224d222fbf52cbec7e387530d7020b9"
     },
     {
+      "path": "src/backend/requests.rs",
+      "sha256": "04cfc4b80d94a06eb7381c4224f48eb82a9c664423a49bf1fc020bb0c75acbd0"
+    },
+    {
       "path": "src/backend/settings.rs",
-      "sha256": "e62fe48083bfc15807d8cdb39652e4012c8d5fdd4bfc51ada3615d83d7727217"
+      "sha256": "dd3d8e534cab40c28205f59e741c2d12949311a8f66b31c6106479077fa0b99a"
+    },
+    {
+      "path": "src/classmap_scanner/discovery.rs",
+      "sha256": "514481c1053baa4e9487ba80bd43cab7bceedca8cdcb66dc3c7b2df5b1285343"
+    },
+    {
+      "path": "src/classmap_scanner/filters.rs",
+      "sha256": "a745c54d9308acea8d9e221c5247306ded404bd273f14b170770bc36f50bafee"
+    },
+    {
+      "path": "src/classmap_scanner/lexer.rs",
+      "sha256": "10c5304fa7f844a064d0074a2d51e385997cab84a71968d47bb6b1ba4a60a847"
+    },
+    {
+      "path": "src/classmap_scanner/mod.rs",
+      "sha256": "e785d8c77d8e07e29cb5749152c9a3ae8cca375241bf0eebb10158c55a0f2abb"
+    },
+    {
+      "path": "src/classmap_scanner/vendor.rs",
+      "sha256": "426d63dc74e7068fe6f482e94f15ea0924530ab5b2b63cbae0c5cbde47278999"
+    },
+    {
+      "path": "src/code_actions/change_visibility.rs",
+      "sha256": "3d882eafac480b0b82eddd7e788dcf270a48dca089f7c2ad8d9c1d52e15b5cfe"
+    },
+    {
+      "path": "src/code_actions/convert_switch_to_match.rs",
+      "sha256": "630eea84b631b22fdaefc52d95b1560459563d58ea4e092f769ba1c192f1299e"
+    },
+    {
+      "path": "src/code_actions/convert_to_arrow_function.rs",
+      "sha256": "af0ecd07798d646b452d4d0852eb69cbcf3ad50762a6713bbe6793b217e0d80c"
+    },
+    {
+      "path": "src/code_actions/convert_to_closure.rs",
+      "sha256": "675674c7119a237582bce2aa31a74b089a5ba61ae571a51cc93cb5b4a2110c18"
+    },
+    {
+      "path": "src/code_actions/convert_to_interpolation.rs",
+      "sha256": "0416a518d4fd42eb848e924ceb08d00f1d0466023dfe2792482408b22b4d159d"
+    },
+    {
+      "path": "src/code_actions/cursor_context.rs",
+      "sha256": "5a38302a9b524323ca2c8695c051bb079a9887fda44a1642dd0a4f6a35513ea1"
+    },
+    {
+      "path": "src/code_actions/dispatch.rs",
+      "sha256": "d4ed5c595c86dbbdf0c4dd71e603b92f0a7a77fc14af9eaf43ad5a00b3b50818"
+    },
+    {
+      "path": "src/code_actions/generate_constructor.rs",
+      "sha256": "c55dc2513ed1bf0bc6ce029f9311095c8973c33d41162edaa7792209e5c8a42d"
+    },
+    {
+      "path": "src/code_actions/generate_getter_setter.rs",
+      "sha256": "e6efe81c0b22cb6bb2424cd2d836d4aa1c2c33623cbcc15089e5d44239add7dc"
+    },
+    {
+      "path": "src/code_actions/promote_constructor_param.rs",
+      "sha256": "75a0cae2be35c15e175fd3b422a4940973945b03b1f403e874abcf67dc78ab58"
+    },
+    {
+      "path": "src/code_actions/simplify_null.rs",
+      "sha256": "cb0adc457dcce0dd7cac05fb61a2ad96b797c65e68bb1fc5bc0e1014873ae3ef"
+    },
+    {
+      "path": "src/code_actions/update_docblock/tests.rs",
+      "sha256": "e4a703e826290c91f5e0e413fdbb4b96d178bcfb53e43edca6e4ca1113d867c6"
     },
     {
       "path": "src/completion/array_shape.rs",
-      "sha256": "1ae79d48cebcd355abe06aee0f9c75a3f962b01fded0e43881ff827e3b362387"
+      "sha256": "730cad2bb63b19a84ea3e6e1f522d5dbb4d302130b573225211f14fd1058ffbd"
     },
     {
       "path": "src/completion/array_shape_tests.rs",
@@ -28,7 +100,7 @@
     },
     {
       "path": "src/completion/context/class_completion/attributes.rs",
-      "sha256": "a0638f978c72b03f1c9cf6f49e0cb338a6d56646c7a57654330751cf9edc9487"
+      "sha256": "21d60a72f755603ca8ff8b001ca99059558794009e9e0705cdab30d9e2355ff5"
     },
     {
       "path": "src/completion/context/class_completion/context_detect.rs",
@@ -52,7 +124,7 @@
     },
     {
       "path": "src/completion/context/import_context.rs",
-      "sha256": "fd6de96200b3d77155c50dedf70a239fdb41e7fc116c5541dd13641166b6cbf3"
+      "sha256": "e0f8b569d18aa60f5ea80358c94acaa236923c43c015058d707b925365fb304e"
     },
     {
       "path": "src/completion/context/keyword_completion.rs",
@@ -80,15 +152,15 @@
     },
     {
       "path": "src/completion/handler/member_access.rs",
-      "sha256": "0a5cdb574c98bdc2d2dde541803ee98363be3db9c356324c97fd99e25c00f059"
+      "sha256": "3e1384d62cabea82543ad628a62e049222f455b0722dd72c394e45849ca01b04"
     },
     {
       "path": "src/completion/handler/mod.rs",
-      "sha256": "79b623093fb9e541dbad22b3195676aac9b35e9e8ae804dcecedb79bfdc9dbdd"
+      "sha256": "57aaaa49126b0c30c4acad34686affbd21813ff6868793faed4f37828ae95474"
     },
     {
       "path": "src/completion/handler/named_args.rs",
-      "sha256": "b4df932d5a269691c659b505733fb8d46dc2fd94fcdc4a4876cbe989dc17586e"
+      "sha256": "f2085cbf94070042830e90be6f380e8a9d96c22f0be24395207e8588147ea0b3"
     },
     {
       "path": "src/completion/handler/patching.rs",
@@ -96,7 +168,7 @@
     },
     {
       "path": "src/completion/handler/phpdoc.rs",
-      "sha256": "75834161987408b0e1a4387cb4fb711a26da10674705887233258558ba1f8419"
+      "sha256": "a0cfcc438208d11df2902f63088b34dfc2c2033222c03f2d76c064661919b72b"
     },
     {
       "path": "src/completion/handler/string_arguments.rs",
@@ -116,7 +188,7 @@
     },
     {
       "path": "src/completion/phpdoc/generation/mod.rs",
-      "sha256": "1965147974fefae6721c2a6de6047e1faf5996087ca44669efc0ba6dff2f492a"
+      "sha256": "ca67572881367fb8ac99e66382420fa5e72db722b48d6d987b139fb9bc5dad8d"
     },
     {
       "path": "src/completion/phpdoc/generation/parse_decl.rs",
@@ -128,11 +200,11 @@
     },
     {
       "path": "src/completion/resolve.rs",
-      "sha256": "27a9b490b763411f54e1e8cb44b757d5c0165dad81d0eacb5297ef494d663a39"
+      "sha256": "03f5a25df6f124d6cdc2b4f9b5b330c5340ece4b3527ba257cf809f9340ef754"
     },
     {
       "path": "src/completion/source/code_context.rs",
-      "sha256": "63d443faae96ae97f030d1493dd838623d08ddf3cb27e74a2f90cd8b16485c8b"
+      "sha256": "ae1956fc85039c1cc8d5b6eb3ba1f2d56dddc792909ae9d7d34a4f824fe35a4a"
     },
     {
       "path": "src/completion/source/code_context_tests.rs",
@@ -140,7 +212,7 @@
     },
     {
       "path": "src/completion/source/comment_position.rs",
-      "sha256": "bd75680b5b2db5f592913b713934defc3237ad343b7e29b7307122dcbe8bbc4a"
+      "sha256": "92a283cb64b6bfe69f2ada82065ed37345ffb5428de64bb8e718a4a24cb800ad"
     },
     {
       "path": "src/completion/source/throws_analysis/uncaught.rs",
@@ -163,16 +235,84 @@
       "sha256": "a8bf6ff65a8dbcf91ff96dd7c996090449ccdf81901cfaf3a67aef4a5f79062d"
     },
     {
+      "path": "src/document_links.rs",
+      "sha256": "023a5e5f2447b7e4448807fd51b87a49ea2118bf756e39955669306af288b6f3"
+    },
+    {
+      "path": "src/formatting/blade/php.rs",
+      "sha256": "c4a8e004404e1d369c3db750313caaffd32dc6b81109635d7ae5b427d024aa1d"
+    },
+    {
+      "path": "src/formatting/mago.rs",
+      "sha256": "932b0a0225937e86a9b6f4b68c9358b90062ab55bcb48e9d8113a57a039a8bad"
+    },
+    {
+      "path": "src/formatting/tests.rs",
+      "sha256": "f6cec58dc3d0e3a62f70830b5c669ece0c16538c438d38919ae5352178048f1e"
+    },
+    {
+      "path": "src/grammar_policy.rs",
+      "sha256": "f708551f5f3ee5c3a713f5f2ce6977a1f0c96ffeff5e02ddadb79a07dabea1c4"
+    },
+    {
+      "path": "src/hover/mod.rs",
+      "sha256": "22dda739b8bd6afca41b6e0dc980f23086d1f5ada2e0a35afa20741fe55e3c10"
+    },
+    {
+      "path": "src/indexing/init.rs",
+      "sha256": "0b3cc927ace75cac6b0a35e1a9bb2415d5c595b4630e11488a5f43a4fc870e4e"
+    },
+    {
+      "path": "src/indexing/library_paths.rs",
+      "sha256": "5a5749d66cfa258fc0449804f7667d6f6f30cbec340a28dd2d13d411b11e2bc7"
+    },
+    {
+      "path": "src/indexing/mod.rs",
+      "sha256": "1fd65b53ec1ee980442646269a829ce9707c838000fbd6ee6537dca1c763abc8"
+    },
+    {
+      "path": "src/indexing/phar.rs",
+      "sha256": "6e9f4b6246c1e93e023add1f648853259621ba0f67a2aa3b1e52eb1e05cea5a3"
+    },
+    {
+      "path": "src/indexing/reindex.rs",
+      "sha256": "e7eb7d691ffadd837d0321431c6e4b5a569f6fb909339bd70ec76e0aa0e5876a"
+    },
+    {
+      "path": "src/indexing/scan.rs",
+      "sha256": "20d448e43339a351c8a9d6f0502c21d4eadba359ccb622bf9e47a24b95238742"
+    },
+    {
       "path": "src/lib.rs",
-      "sha256": "318537c7ddda6ec078dfc51613e14b2e150efaf3beaa44cd91e77bf250d921f3"
+      "sha256": "14bb8f80be1bee659aefc6d27fac78cca36d2cfbae1f2a448e2f60521719d891"
     },
     {
       "path": "src/lsp_dispatch.rs",
-      "sha256": "752c5a15654d26dd8d10e2e5648ca9ad5c71bdefe5e20beb6fd6404a5006eeca"
+      "sha256": "50a76aec10ccc5eeda143f1c85a4418c40ff323cdf063d621cfc9c30e823ae69"
+    },
+    {
+      "path": "src/lsp_dispatch/grammar_policy_tests.rs",
+      "sha256": "55d23194ca6625d62376c6590f654f43fa953688cd21817462ecde046fe048b3"
+    },
+    {
+      "path": "src/parallel.rs",
+      "sha256": "6715ac1e5c57065c99f987c9d1afa158d98b72cdda8ca697047f15362b11d232"
+    },
+    {
+      "path": "src/parser/ast_publish.rs",
+      "sha256": "9a01c61d76fb03345cf4eac55e92841e14df4bf959e0739a5876eb7e6de27c0c"
     },
     {
       "path": "src/parser/ast_update.rs",
-      "sha256": "db56a84cf3fd7e1657a5a1dca95d4ce4f56dee48df6509e17ac86ac30bd24fcc"
+      "sha256": "45eaa904c8a995017e70ebe6c641d57eedecb951fbab64f4fc8b24ac6f9d0b4b"
+    },
+    {
+      "path": "src/parser/ast_update_tests.rs",
+      "sha256": "f207b69b4dbb26ed7effaeecca70a81685169ce97d08c3147d71b589e746f91e"
+    },
+    {
+      "path": "src/parser/bracket_recovery.rs",
+      "sha256": "a2883c28a64d39768a25e7cb1479d5b007ee1dd0c7cecc56ac136bd69bcd1e8f"
     },
     {
       "path": "src/parser/classes/members.rs",
@@ -200,7 +340,19 @@
     },
     {
       "path": "src/parser/mod.rs",
-      "sha256": "fe5d185c92d2577b8322850826940e221e838cfba4cc44a5f6729b95edfe05ab"
+      "sha256": "740daea6824ef79bcdf8965266d15ea57800d97b09afae311422175f0c5577d7"
+    },
+    {
+      "path": "src/parser/namespace_recovery.rs",
+      "sha256": "a8e520061e9e299256411baf2fa58c0bd447bc4330745d34e163dbcf60803fbb"
+    },
+    {
+      "path": "src/parser/parse_cache.rs",
+      "sha256": "a10043def9808c59f1d4ad5d8728c455ebf789636bb883d7f0913ce26c5d9f80"
+    },
+    {
+      "path": "src/parser/recovery.rs",
+      "sha256": "e19ddbc006e8301d42cbb843c088f258fd147cb495fdc365f62f0359d8cbac0c"
     },
     {
       "path": "src/parser/signature.rs",
@@ -211,12 +363,36 @@
       "sha256": "7704eab69045ef03cbb7d7c1838971f70ba14af0f919347136a0cebbb19a2f5a"
     },
     {
+      "path": "src/pest.rs",
+      "sha256": "ff81f79751858fbce3b4ad036ef35064765a3eab7ab735e62ef934ed14c33f80"
+    },
+    {
+      "path": "src/resolution/classes.rs",
+      "sha256": "86c5becb2b95fe0cf374ca92b8fb7d205dde90b70296f1518fd60cab9692cc0b"
+    },
+    {
       "path": "src/resolution/functions.rs",
-      "sha256": "ed50c94431905b22058832ed223a67344f683e793bf41e11a23d29f173e49f53"
+      "sha256": "8a4b844307a6310b3295e13f2a1f1620af77558dd9a59bd96fff90e1a1c4c73b"
+    },
+    {
+      "path": "src/resolution/lazy_parse.rs",
+      "sha256": "5582cd606d1b3f44d97d0dd18affb30002149fd0cfe48491b17e9d8cbb20c855"
+    },
+    {
+      "path": "src/selection_range.rs",
+      "sha256": "46e76431e1ae07453f6d605a2097206a863b9eaec7ac453cc2277d29e150d276"
     },
     {
       "path": "src/server.rs",
       "sha256": "01aa288495e7aaa58bfbcbd85c8d52a41c572a497e7a578130c2e62d36f6ccb8"
+    },
+    {
+      "path": "src/signature_help.rs",
+      "sha256": "ece9a16ee1a2f8de8cb95018f19180c37bef9754eb459591c534e9f8c10dab78"
+    },
+    {
+      "path": "src/signature_help_tests.rs",
+      "sha256": "f240a5f762c72cb994550491a327c866fd69ae5ddacc9585a9784949ab19009a"
     },
     {
       "path": "src/stub_metadata.rs",
@@ -227,8 +403,44 @@
       "sha256": "932a0b72e18e5f54e1891b3927eee2ffe60db171df89be8ef6491d47ecfa75a2"
     },
     {
+      "path": "src/symbol_index.rs",
+      "sha256": "4122772b4eb370fbbebdd435d7ff394553b4fed5cfb23a0e4a31b60a404f71a1"
+    },
+    {
       "path": "src/symbol_map/docblock.rs",
-      "sha256": "4c2a37d827e78dcc7bd3bcd6c63d5b941240a5ba1ae394c16ee56c84797da1f5"
+      "sha256": "6611e533ae2f99993aeb62c4caf7d8ec4936d78f02a5f4531a752ed4d17f1a56"
+    },
+    {
+      "path": "src/symbol_map/extraction/expressions/calls.rs",
+      "sha256": "7a9802d0d7fe1978579ff2ba72a4e240493bd1f56b495f82998d2d7a9fc7bb06"
+    },
+    {
+      "path": "src/symbol_map/extraction/laravel/attributes.rs",
+      "sha256": "320c30e39cb8ade5c0bc41b391624b06d626870db3575fb2132cdeb1008908bf"
+    },
+    {
+      "path": "src/symbol_map/extraction/symfony.rs",
+      "sha256": "adfcd4fc7beb17d7d3ee5e8baf7f17c28f99d536810efd24a6acce49220a7bc6"
+    },
+    {
+      "path": "src/symbol_map/laravel_resources.rs",
+      "sha256": "1205294d33e5838eaa0b16ab6c9ae34844bfda49fbbeeaf7a4c99c418dc8aefe"
+    },
+    {
+      "path": "src/symbol_map/morph_columns_tests.rs",
+      "sha256": "6d9c8a19d36a9cce43be4f2444fc45f202db120c719c1af18ee81d9edee51003"
+    },
+    {
+      "path": "src/symbol_map/tests.rs",
+      "sha256": "e2f8e491ff81f5eb426d6d455622f6e63d064e38c76c10398e1dcdf9e18a2109"
+    },
+    {
+      "path": "src/symfony/config_tree.rs",
+      "sha256": "7aab6c79b71d80ff117324a4f23de70f1447f14245b4bd792a380eba3662c9d4"
+    },
+    {
+      "path": "src/symfony/forms.rs",
+      "sha256": "5c1f3a1247af7b808025f0cfb6089a2da2e64d46ca8bc8ef900a2cda60ec38e5"
     },
     {
       "path": "src/text_position.rs",
@@ -236,7 +448,75 @@
     },
     {
       "path": "src/text_scan.rs",
-      "sha256": "3ddde3e589f1f82a5445741659b6e3c25645092cdda22dc0e76af5d89d42640a"
+      "sha256": "629a1705689605e2eaac6bd04df95379b059164bf56e85af742d28246087b155"
+    },
+    {
+      "path": "src/type_engine/variable/callback_narrowing.rs",
+      "sha256": "8fc8af2e8416ebf510136c231e0e243703e46dbe6a37053941f7bb90ebc3ea74"
+    },
+    {
+      "path": "src/type_engine/variable/resolution_tests.rs",
+      "sha256": "1596da744fbe5cd9e28fdf7a3d8d7041d72890dad6e1b81865d7e3966442abdb"
+    },
+    {
+      "path": "src/virtual_members/laravel/aliases.rs",
+      "sha256": "ae1107a386ab02c7d1be72478d734da07e1841fa43884d76515c72d6976e9df8"
+    },
+    {
+      "path": "src/virtual_members/laravel/commands.rs",
+      "sha256": "7e8f42e0a0195478145f238741ee7a00d86239858ae509a367c7ce124a9440fd"
+    },
+    {
+      "path": "src/virtual_members/laravel/config_keys.rs",
+      "sha256": "ca669a6a714630a3a8ef9161ee01f38655b3bcf959a1b50f928a1c8e476a783a"
+    },
+    {
+      "path": "src/virtual_members/laravel/config_values.rs",
+      "sha256": "c95a19d07ce12d22f423be819b84428bc5c8d5742cf6b49a27d352f9f007f220"
+    },
+    {
+      "path": "src/virtual_members/laravel/database_schema/migrations.rs",
+      "sha256": "3ce90cdaaf8a344fc6bab4d2d47c30ca5610a3cd30c4f15d3f807c2087ebd2eb"
+    },
+    {
+      "path": "src/virtual_members/laravel/folio.rs",
+      "sha256": "bf1648f74eab111023a7d2c248b63be7b58a6215d8c76e6325de6ba07a8d723e"
+    },
+    {
+      "path": "src/virtual_members/laravel/gates.rs",
+      "sha256": "b831a3afa364936919ce40520ffbfd6d184d1f984d8ecdadd700b00b9d39c7c5"
+    },
+    {
+      "path": "src/virtual_members/laravel/macros.rs",
+      "sha256": "95465f580987a5b54f78c94c5205af175408ad606680cca29e51b2e75e92563c"
+    },
+    {
+      "path": "src/virtual_members/laravel/morph_map.rs",
+      "sha256": "832ce0465e4d0b8d79ac3773910689cbb49a2042431fe56d32559227e54b61b3"
+    },
+    {
+      "path": "src/virtual_members/laravel/provider_resources/extract.rs",
+      "sha256": "5eb4c200182df9095ae76032db03d7f553518e1819f470628deb8e7ef2d5ae53"
+    },
+    {
+      "path": "src/virtual_members/laravel/route_names/traversal.rs",
+      "sha256": "988c632222d601fe6572781c909c234b39319895ac9e9c0c4398fdb8419690fa"
+    },
+    {
+      "path": "src/virtual_members/laravel/storage.rs",
+      "sha256": "57ba58e62db8b9553da6e380c207b9c0f22c6ffe3ad58d95d9a45546775880ba"
+    },
+    {
+      "path": "src/virtual_members/laravel/trans_keys.rs",
+      "sha256": "cd9638cc213c9218f28c85a47b4b90725650aa2285a765e04584a10a0e01ee63"
+    },
+    {
+      "path": "src/virtual_members/laravel/validation_rules.rs",
+      "sha256": "4889cb855ec5cd6428a816fbbecae3429ba02c4195b96bcb8b354c9e962b694e"
+    },
+    {
+      "path": "src/workspace_env.rs",
+      "sha256": "c6c8e5c7c7f5a6bc5b532395d9b8af2fc0d83e02c84dc5f4d3670b7164ed3637"
     },
     {
       "path": "tests/integration/completion_basic.rs",
@@ -261,5 +541,7 @@
   ],
   "reviewedPhaseBDiffSha256": "e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d",
   "schemaVersion": 1,
-  "upstreamCommit": "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668"
+  "upstreamCommit": "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668",
+  "baselineCompletePatchSha256": "c84d503fd29f10582c49dd3d81658d35a8109cd115f5ac01a410b2e15da0b9cf",
+  "grammarSourceFreezeSha256": "48f3ef21115a1432a720889ce7c7a4088068de6513909035e9f72ea8a83178d0"
 }

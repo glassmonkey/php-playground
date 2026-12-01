@@ -1,22 +1,28 @@
 # PHPantom versioned WASI runtime
 
-The PHPantom runtime is built from the upstream PHPantom source archive at a
-pinned commit. The build applies a reviewed, checksum-pinned patch that sets
-the selected PHP target before analysis and filters core builtin availability
-and native parameters. User-defined symbols and PHPDoc parameters are covered
-by the focused regression probe. User-code parsing and syntax diagnostics are
-not version-aware, and full inventories for every PHP extension are outside
-scope.
+PHPantom の固定ソースに、対象 PHP 版の補完・組み込み API・引数と、利用者ソースの解析方針を適用します。利用者ソースでは PHP 8 未満の `#[` を行コメントとして扱い、PHP 8 以降では属性として扱います。組み込みスタブは常に modern 文法で読み、API の導入・削除・引数の判定は別に対象版へ合わせます。回復用の合成ソースは明示した親の解析方針を継承します。
+
+解析キャッシュは source-kind と文法方針を区別し、元ソースと arena の寿命を保持します。版変更では索引世代と派生する解決・検索失敗のキャッシュを更新します。この変更は `#[` の字句上の違いを扱うもので、PHP の全構文の版別診断を保証するものではありません。CR・Unicode ラベル・不正 whitespace に関する既知の parser 課題、公開 protocol の残る検証、全 12 版の最終検証は別に必要です。
 
 Browser runtime adapters and version helpers live in `src/lsp/phpantom/`.
 The Docker builder, pinned patches, native probe, and Node validation tools live
 in the sibling build module `src/lsp/wasm/`, like `src/php-wasm/` and `src/wasm/`.
 The build module is excluded from browser TypeScript declaration generation;
-ESLint checks its two Node CLIs with the Node environment. Browser runtime
+Node の検証 CLI は明示した Node import を使い、既存の lint を維持します。 Browser runtime
 checks remain unchanged, and build tools are not browser entrypoints.
 `build-wasm.sh` resolves the repository root three levels above the build module.
 Docker uses the repository root as context with the module-specific
 `Dockerfile.dockerignore` allowlist.
+
+## 固定した grammar 入力
+
+`src/lsp/wasm/grammar-inputs/` に Mago 1.58.2 の元 crate、二ファイルの patch、型付き後イメージ一覧と検査ツールを置きます。crate の SHA-256 は `d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8`、patch は `5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f` です。展開先はビルドごとの私有 workspace で、共有 registry のソースへ patch を当てません。
+
+元の 293 package の版・checksum・source を保持し、Mago だけを検査済みの私有 path へ対応付けます。native probe は既存の probe package 一つを加えた 294 件です。workspace の manifest と lock はビルド時に生成し、製品 repository のルートへ Cargo や展開済みの依存ツリーを追加しません。
+
+固定 archive と検査済みの後イメージから期待集合を作り、Cargo の前後で workspace 全体の path・型・ファイル hash・symlink の参照先を比較します。root の未承認 `build.rs`、Cargo config、追加・欠落・改変を拒否し、期待集合とその SHA は workspace の外で保持します。これは静止したビルド入力の検査で、原子的な実行や一般的な安全性を保証するものではありません。
+
+native の `grammar_` 公開回帰と、`grammar-policy-test.mjs` の版別 WASI 対照を通常のビルドに含めます。WASI 対照は current patch・後イメージ manifest・grammar 入力・artifact hash を照合してから instantiate します。従来の版別 API・編集・PHPDoc の検証も維持します。
 
 ## Reproducible candidate build
 
@@ -26,8 +32,8 @@ archive SHA-256
 Cargo.lock SHA-256
 `0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d`. The
 build applies patch SHA-256
-`4996a41403b2c570ba3e6a5a67c86bbe2833129c95bca62f19c5e39581a4b31d` and
-checks all 15 changed source files against the adjacent file manifest before
+`15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4` and
+checks all 134 changed source files against the adjacent file manifest before
 compilation.
 
 The full JetBrains stubs pin is
@@ -76,7 +82,7 @@ bytes; this command does not update UI metadata or deploy a site. The legacy
 
 native の公開回帰は raw 7/7、終了コード 0 を必須にします。同名の利用者関数の PHPDoc も必須の assertion です。既知の失敗を成功に変換しません。classifier は全 7 件の結果、各テストの最後に出る完了 sentinel、失敗一覧と最終集計の整合性を確認します。途中で切れたログ、異なる panic、追加の失敗、0 件実行を拒否します。`native-probe-result.json` の `knownLimitMatched` は過去の読取形式を維持するための項目で、常に false です。
 
-追加の `native_release_quality` も CI の必須検査です。固定 stubs に対する独立オラクル 14 API × 12 対象を、各ケース別の Backend で cold と warm の両方から検査します。warm は同じ stub ファイルの別シンボルへの公開 completion と resolve で作ります。関数、クラス、interface、定数、メソッド、削除境界に加え、クラス定数、プロパティ、引数と型の境界を検査します。同名引数の版違い、利用者のソース、編集後の docs、別名と名前衝突も対象です。メタデータの scanner 16 件と独立ガード 2 件は補助検査です。
+追加の `native_release_quality` も CI の必須検査です。固定 stubs に対する独立オラクル 14 API × 12 対象を、各ケース別の Backend で cold と warm の両方から検査します。warm は同じ stub ファイルの別シンボルへの公開 completion と resolve で作ります。関数、クラス、interface、定数、メソッド、削除境界に加え、クラス定数、プロパティ、引数と型の境界を検査します。同名引数の版違い、利用者のソース、編集後の docs、別名と名前衝突も対象です。メタデータの scanner と独立ガード 2 件は補助検査で、scanner の実件数はログに記録します。
 
 resolve は補完項目に保存した索引の FQN を直接参照します。入力元の namespace を再付加しません。関数の挿入は選択した FQN と呼出し側の別名・同名関数から決め、バックスラッシュを含む入力全体を明示的な textEdit で置換します。補完の主編集と追加 import 編集を適用した全文も回帰検査します。 既存単語の先頭・途中・末尾から選んだ場合も右側の識別子を含めて置換し、既存の括弧が続くときは生成元が決めた呼出し表記を保持します。named argument は既存の colon とコメントを残し、Unicode の引数名も文字境界で扱います。class 候補生成の上限は100件のまま、現在の lexical QName に一致する候補が版・種別などの既存フィルタを通過している場合だけ末尾へ保持します。通常 import と group import の置換範囲は構造化 context を使います。
 

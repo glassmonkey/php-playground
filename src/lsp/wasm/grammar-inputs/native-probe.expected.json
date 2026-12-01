@@ -1,0 +1,320 @@
+{
+  "Cargo.lock": {
+    "type": "file",
+    "sha256": "e04e2ed6451d75f0e452c6df8181ea5c5994c29bf675fff3c21bdfb657390b3e"
+  },
+  "Cargo.toml": {
+    "type": "file",
+    "sha256": "510832356ed8c2818cb864dafc814df3f9a68bfd04b4f3ae18eca5349c34ccf0"
+  },
+  "tests": {
+    "type": "directory"
+  },
+  "tests/fixtures": {
+    "type": "directory"
+  },
+  "tests/fixtures/array-closer-expanded.tsv": {
+    "type": "file",
+    "sha256": "b58f6355305e11d181beb775077c0cf5c0dfc9562069b5347e3e48ac86b0c8fd"
+  },
+  "tests/fixtures/array-closer-original.tsv": {
+    "type": "file",
+    "sha256": "cf7638137d592ace382f7b7578b0847739ef2dbb7c3bb854acd7ef5866b34fa9"
+  },
+  "tests/fixtures/attribute-docs.tsv": {
+    "type": "file",
+    "sha256": "a209949cb29e0f6e5896f19f160d0bff757aaf02a0207a9ec4f376c6781fea89"
+  },
+  "tests/fixtures/attribute-opaque-docs.tsv": {
+    "type": "file",
+    "sha256": "dfebc15d849da9a7e89c723ccd6315148433e0d7fd2962e3bc4020914820219b"
+  },
+  "tests/fixtures/boundary-doc-consumer.tsv": {
+    "type": "file",
+    "sha256": "1ebdacda5e3c38953e2999380d13a935270dfe1854ab2dc4e769c8077022066b"
+  },
+  "tests/fixtures/boundary-interpolation.tsv": {
+    "type": "file",
+    "sha256": "dd0c8aa0551200fa0b5f5a1bbaa362061a5ba416212ba4a6755739ab835694e4"
+  },
+  "tests/fixtures/constant-residual-changes.tsv": {
+    "type": "file",
+    "sha256": "257858d17d32500f9342ebc8dbedc7396dd3cc62229d29db1a7ca607627eb81a"
+  },
+  "tests/fixtures/constant-residual-expanded.tsv": {
+    "type": "file",
+    "sha256": "9a28e6b4600fe49eb3d8a61b053138d5d31a5c2f258c2b7dddae0f98068e0f9e"
+  },
+  "tests/fixtures/constant-residual-future.tsv": {
+    "type": "file",
+    "sha256": "3282516eee1a9a6e531f356492e993d5f9a71f431f985829d3d807005e034458"
+  },
+  "tests/fixtures/constant-residual-negative.tsv": {
+    "type": "file",
+    "sha256": "a9881098a1d27ebf7d5a15e77e99338269084f3f37d6a3deda995512677e0404"
+  },
+  "tests/fixtures/constant-residual-original.tsv": {
+    "type": "file",
+    "sha256": "19fa515bed3969a86a16d2b49d2d7594fa1b5733be7b37a4101f277bbce48160"
+  },
+  "tests/fixtures/constant-scope.tsv": {
+    "type": "file",
+    "sha256": "6873ea3798d749c41fff419534335a64587bb0d26c13a7cda31867575adea719"
+  },
+  "tests/fixtures/coordinates.tsv": {
+    "type": "file",
+    "sha256": "6d1cc97dffae332377fd0b36de7ea14e3429608f2ccf8e0c8889d0d7e7cb8387"
+  },
+  "tests/fixtures/document-string-completion.tsv": {
+    "type": "file",
+    "sha256": "b49d438d670402b0ff710523f235227326f76caf4a2c16c2eea62f8dcc9f0a1e"
+  },
+  "tests/fixtures/generation-attributes.tsv": {
+    "type": "file",
+    "sha256": "87c264d2eece0c306ac49579f7afc797fac1c56d34bbf5bb81c7f2047a70d28a"
+  },
+  "tests/fixtures/html-outside-negative.tsv": {
+    "type": "file",
+    "sha256": "0b7640a31ea1315ea176e8827f2a97fa5554f19640d111ad2a26f6a8e4de1c79"
+  },
+  "tests/fixtures/html-php-positive.tsv": {
+    "type": "file",
+    "sha256": "17a6b2019d134d0f81822af6e868a8c859d8a58689b81f237f4d374d1fbb811e"
+  },
+  "tests/fixtures/html-phpdoc-positive.tsv": {
+    "type": "file",
+    "sha256": "1818f370ebdab469e9de44a3dac453a972803a2e2f33c73c64eb3257b8da01cc"
+  },
+  "tests/fixtures/import-completion.tsv": {
+    "type": "file",
+    "sha256": "c0b4642bf44cd416324e745e072ca22b1939d07c9cf54d0bfe363548dccc7eb2"
+  },
+  "tests/fixtures/import-edits.tsv": {
+    "type": "file",
+    "sha256": "12243da6b921681ff5d56d9d67e8c693077bc4c01f8ce988abcc61a09f1bb705"
+  },
+  "tests/fixtures/language-completion.tsv": {
+    "type": "file",
+    "sha256": "71667560e083545c84fbffacd1f1d5a990f024a58f39d3bd2a529852fc8b4156"
+  },
+  "tests/fixtures/minimum-availability.tsv": {
+    "type": "file",
+    "sha256": "f1bb1014b804a3285db7e485c8e7e6be208c70e3817b79382cc738764d23e5ee"
+  },
+  "tests/fixtures/multiline-key-boundary.tsv": {
+    "type": "file",
+    "sha256": "83a424071a3f8d258665543dbbf1108f02826eb4ec4f5aefc1d7a050d2f90147"
+  },
+  "tests/fixtures/multiline-key-expanded.tsv": {
+    "type": "file",
+    "sha256": "56406ce8b3c3ebbd39a3be35f66007bf1f1aa74a08ae2efc7554ac3163c82450"
+  },
+  "tests/fixtures/multiline-key-original.tsv": {
+    "type": "file",
+    "sha256": "ac7941ae2299ea59726a431ccbf1d18503cca25da9e4b37d0de747a1a2c32f33"
+  },
+  "tests/fixtures/nested-interpolation-expanded.tsv": {
+    "type": "file",
+    "sha256": "50e0b0c4901b04539999ad9cac71a3c04d9ae91cf264460524663b93e050d6bb"
+  },
+  "tests/fixtures/nested-interpolation-original.tsv": {
+    "type": "file",
+    "sha256": "cd048298cd190b1ccb9ac1078fbaccf829094541c0c7ade3b1b98e0ab445e812"
+  },
+  "tests/fixtures/on-type-closed-cases.json": {
+    "type": "file",
+    "sha256": "0b3fe4670f05d4894782ed6f28edf43cf74e58f4107106a17c0a145f6d943b8e"
+  },
+  "tests/fixtures/on-type-closed.tsv": {
+    "type": "file",
+    "sha256": "189d549f6c9a9f8d7f42ca90d117abe9ca78829dee0f0a178e69e67d9a494b6c"
+  },
+  "tests/fixtures/on-type-inferred-identity.tsv": {
+    "type": "file",
+    "sha256": "434f8f15c5bc49d14520dd4ad637ea8e29602b906d7279f99c50b3bd37269b7a"
+  },
+  "tests/fixtures/on-type-namespace-cases.json": {
+    "type": "file",
+    "sha256": "57a1cb3634cfd338c918221da56bccc48d8904e767499fc809d43b5633061cee"
+  },
+  "tests/fixtures/on-type-namespace-regression.tsv": {
+    "type": "file",
+    "sha256": "3da5be612c3fc2c3e085fa2ce050688ae525c53a67c4992b8297203d7e9110c2"
+  },
+  "tests/fixtures/on-type-negative-cases.json": {
+    "type": "file",
+    "sha256": "d6a1d7255f002ec334e31c1baf01c46295619e53ff35e3291083bc391a35fea3"
+  },
+  "tests/fixtures/on-type-negative.tsv": {
+    "type": "file",
+    "sha256": "4b5f8979fdf18ec954f7fc6ebb8b2e2ff2958156894f3eaec48887904903850c"
+  },
+  "tests/fixtures/on-type-positive-cases.json": {
+    "type": "file",
+    "sha256": "d61904ded655948f55a15be5a44914d0f96395384ce9bbe55ee47c2e0814a876"
+  },
+  "tests/fixtures/on-type-positive.tsv": {
+    "type": "file",
+    "sha256": "31f9d71a98cb4ff9990c6ad3b81edc349e606fb72e65704dda3f54cc53480793"
+  },
+  "tests/fixtures/on-type-supplementary-cases.json": {
+    "type": "file",
+    "sha256": "aec8b3073669b22770c9448cfecd21e7b38e4b0942167fff734c3d7360e62cc7"
+  },
+  "tests/fixtures/on-type-throws-cases.json": {
+    "type": "file",
+    "sha256": "3421eb2d8888175f1e10f3a2e56be79de31d493777b4a3d2e279bee0f38ab454"
+  },
+  "tests/fixtures/original-constant-binding.tsv": {
+    "type": "file",
+    "sha256": "47cb0c0d9532cce40618720dad6a5dc4b9d3dbfb43766b8835d9890a344d3299"
+  },
+  "tests/fixtures/original-coordinate-cases.tsv": {
+    "type": "file",
+    "sha256": "5b999655208f14e9f408185790301f17eb8ee88c3bdc4d544e10dceba8af12d3"
+  },
+  "tests/fixtures/position-consumer-contract-scaffold.php": {
+    "type": "file",
+    "sha256": "b44f2868fe42edde20384968e5b59052eef429ca1b2c8b3a3aa0aaef3ccccd0f"
+  },
+  "tests/fixtures/position-consumer-scaffold.php": {
+    "type": "file",
+    "sha256": "fae9c99936b41c65b6f639363019ef847c6a6b4f400fcdfe20939d4f89860f7b"
+  },
+  "tests/fixtures/position-consumers-contract-v2.tsv": {
+    "type": "file",
+    "sha256": "2c33cb78fa43d33c8defff1620c04f1cecd760309c042a48d2beb1874a9b151d"
+  },
+  "tests/fixtures/position-consumers-contract.tsv": {
+    "type": "file",
+    "sha256": "8eed93b992e8ee722d998a270a48811e034a602aca79428bdb03225a578478bd"
+  },
+  "tests/fixtures/position-consumers.tsv": {
+    "type": "file",
+    "sha256": "3aa0408a9429b954bafc33308a4a87409d2dd3b6c4253ce1657abe00bf4b85b6"
+  },
+  "tests/fixtures/position-fixture-semantics.json": {
+    "type": "file",
+    "sha256": "dbce805c7d7eb71c9e73cd002ce31d05a49f60fb30f62bebfe6819dffe5a381d"
+  },
+  "tests/fixtures/position-fixture-semantics.rs": {
+    "type": "file",
+    "sha256": "28c099adde52dd13de573fc97daa9bf07248136afbe309483e61f6c8a18e5b45"
+  },
+  "tests/fixtures/position-lexical-contexts.tsv": {
+    "type": "file",
+    "sha256": "6d418c1c81a2a6a961c4365d51e0dc21f6e8d6cdc82c152ed8e3d6240485b01d"
+  },
+  "tests/fixtures/unquoted-key-brace.tsv": {
+    "type": "file",
+    "sha256": "b8c33b2b0b989d7c53d956108ad834d70ff211e225704a934ce16de7649a4e9e"
+  },
+  "tests/fixtures/unquoted-key-comment.tsv": {
+    "type": "file",
+    "sha256": "2325c87dc4505da797e96e855a610e2944456b5672b6deeda58bd8dd5a06e189"
+  },
+  "tests/fixtures/unquoted-key-expanded.tsv": {
+    "type": "file",
+    "sha256": "cb25291333f178e954122c8d8469184ff011202ba748855d95d40dbb96dc7bbd"
+  },
+  "tests/fixtures/unquoted-key-negative.tsv": {
+    "type": "file",
+    "sha256": "ae5b9f68802c6ffe28668f012ccb8925648ff30824914dfa70c1018c39b3daf1"
+  },
+  "tests/fixtures/unquoted-key-original.tsv": {
+    "type": "file",
+    "sha256": "2b5c21777309b88f97d9844e76c8037d0af96ed64f09606b3968ee4561cd37f8"
+  },
+  "tests/fixtures/unquoted-key-reviewed.tsv": {
+    "type": "file",
+    "sha256": "0a7c3be0eeec21db0e91032c6c02563ffc7df12cf71db0e211800186a0d07329"
+  },
+  "tests/fixtures/variable-alias.tsv": {
+    "type": "file",
+    "sha256": "1011bc2f517a2217e1361c6eee0a23c281535ed028ce8aa0e1e7a33a002d4a89"
+  },
+  "tests/native_array_closer.rs": {
+    "type": "file",
+    "sha256": "8fcb99670c97951269a5762a80b53a85c25f21ddbac94a43a64d1d87de513270"
+  },
+  "tests/native_attribute_docs.rs": {
+    "type": "file",
+    "sha256": "11f6e59b519b60456e062c7d2757cd5b469db5b149b53230c36a66fd9461456d"
+  },
+  "tests/native_attribute_opaque_docs.rs": {
+    "type": "file",
+    "sha256": "2f548498db402bb63db38b15d4015e8e4f24df8172943b1038062cee37cedac6"
+  },
+  "tests/native_boundary_interpolation.rs": {
+    "type": "file",
+    "sha256": "dbe78bb92525990e82c4342e31d5151c7b26bf00d7d8c5ae473a1282163754f9"
+  },
+  "tests/native_completion_edits.rs": {
+    "type": "file",
+    "sha256": "595901d1c79d25846e1ed6204e9c30660b3cb24f1a5c609ee5c525f0c167e7b3"
+  },
+  "tests/native_constant_binding.rs": {
+    "type": "file",
+    "sha256": "697ae61e9e80945e8dbec828e27d01123316c42f5f5c7804b1b331f93f1bd221"
+  },
+  "tests/native_coordinates.rs": {
+    "type": "file",
+    "sha256": "5d04634fc4e3f41846df9601a403c0d90854c6426bfe457520c62ce1e7dbea1e"
+  },
+  "tests/native_document_string_completion.rs": {
+    "type": "file",
+    "sha256": "2964147dceb5a9610199e79fe76b3e05f5a6c803627183613db960ff3d4d74f8"
+  },
+  "tests/native_html_boundary.rs": {
+    "type": "file",
+    "sha256": "0cfc4668ec4b673fc43d524357d0de38e1f49500a8d1b9e6389701424eb7690c"
+  },
+  "tests/native_import_completion.rs": {
+    "type": "file",
+    "sha256": "919bbe855c68e327800522ea6fa69ec8e6b4591d8fbeeab4e22d3e897df343ba"
+  },
+  "tests/native_import_edits.rs": {
+    "type": "file",
+    "sha256": "cc9cc6c7b36eafc61cd44f84652e8ccb53e47eed4c053531f1638cedf20f2848"
+  },
+  "tests/native_language_completion.rs": {
+    "type": "file",
+    "sha256": "737c3ea6196d2923c90825b953e27ec4336c6596a2082b2d17dd8699014f4d02"
+  },
+  "tests/native_multiline_key.rs": {
+    "type": "file",
+    "sha256": "845700013334aedf53268cd84ba1d6c4f27cfda4bbaf0a00db1e58a92403ed45"
+  },
+  "tests/native_on_type_formatting.rs": {
+    "type": "file",
+    "sha256": "12e0d221d9c99f8c2a84d075376101f41eca8b87a1852983624a540f01a8fe9e"
+  },
+  "tests/native_position_consumers.rs": {
+    "type": "file",
+    "sha256": "f1026041b6a788cfc0cce860bf2ac67e6570a3754d5325f3cd3f5ff51db5cf18"
+  },
+  "tests/native_profile_guards.rs": {
+    "type": "file",
+    "sha256": "c0fcabd015619b9cf197896c349720cf3b71261b54c19195b2f9270326334e21"
+  },
+  "tests/native_release_quality.rs": {
+    "type": "file",
+    "sha256": "bd632b9fa344732654e8677ba17e21950c12bbd7b042d058263ef0ccabe0757c"
+  },
+  "tests/native_stub_metadata.rs": {
+    "type": "file",
+    "sha256": "5b6664c75947e4a75a3f0ef86257d9ca670b63420ec628b7c95413f9da62af33"
+  },
+  "tests/native_unquoted_key.rs": {
+    "type": "file",
+    "sha256": "945511b865d5f782b8273e9494513bfda8529489e192d32292f179e7d957e15d"
+  },
+  "tests/native_variable_alias.rs": {
+    "type": "file",
+    "sha256": "6cb25182167a5a0e51dc064848b1204a5804a628cec5aa928ab88b08fc7e6a07"
+  },
+  "tests/native_versioned_embedded.rs": {
+    "type": "file",
+    "sha256": "ac252063546fc0a4664dd7bf380c1d812d94e8a7e7852d4515f4f71a7f8f0a16"
+  }
+}
