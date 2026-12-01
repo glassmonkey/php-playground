@@ -1,5 +1,5 @@
 {
-  "completePatchSha256": "15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4",
+  "completePatchSha256": "5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56",
   "fileCount": 134,
   "files": [
     {
@@ -543,5 +543,6 @@
   "schemaVersion": 1,
   "upstreamCommit": "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668",
   "baselineCompletePatchSha256": "c84d503fd29f10582c49dd3d81658d35a8109cd115f5ac01a410b2e15da0b9cf",
-  "grammarSourceFreezeSha256": "48f3ef21115a1432a720889ce7c7a4088068de6513909035e9f72ea8a83178d0"
+  "grammarSourceFreezeSha256": "48f3ef21115a1432a720889ce7c7a4088068de6513909035e9f72ea8a83178d0",
+  "distributionArchiveSha256": "f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d"
 }

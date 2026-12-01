@@ -11,11 +11,11 @@ expected_stubs_sha256='3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5
 phase_a_patch_sha256='9ba5fdfbe29fcfacc974611159c6aaf6bcdc15797e0e2a2c6cbf6989ad93f3d9'
 reviewed_phase_b_diff_sha256='e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d'
 phase_b_bundle_sha256='60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3'
-phase_b_patch_sha256='15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4'
-phase_b_file_manifest_sha256='70235e662b3f6f5149524bc2b7de484452537924bbe51e8be52b1b0d213921d9'
+phase_b_patch_sha256='5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56'
+phase_b_file_manifest_sha256='80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced'
 patch_file='/opt/phpantom/patches/phase-b-versioned-target.patch'
 file_manifest='/opt/phpantom/patches/phase-b-versioned-target.files.json'
-grammar_input_manifest_sha256='66af575a01edf8ad44bf2d3c49f73603df3f6e8ca29957e9b026c6423d2aa6a6'
+grammar_input_manifest_sha256='6511eb143ea26fe64a908193418b62aabbe2375a0ac32f5b3e561462460092d2'
 grammar_tool='/opt/phpantom/grammar-inputs/workspace.py'
 grammar_proof='/output/grammar-workspace.expected.json'
 grammar_expected_sha256=''
@@ -84,8 +84,8 @@ if [[ "$stubs_commit" != "$expected_stubs_commit" || "$stubs_sha256" != "$expect
 	exit 1
 fi
 
-patch --dry-run --batch --forward -p1 -d "$source_root" -i "$patch_file"
-patch --batch --forward -p1 -d "$source_root" -i "$patch_file"
+patch --dry-run --batch --forward --fuzz=0 -p1 -d "$source_root" -i "$patch_file"
+patch --batch --forward --fuzz=0 -p1 -d "$source_root" -i "$patch_file"
 if [[ ! -f "$source_root/build_support/stub_availability.rs" || ! -f "$source_root/tests/native_versioned_embedded.rs" ]]; then
 	printf 'Complete Phase B patch is missing its scanner helper or focused native test.\n' >&2
 	exit 1

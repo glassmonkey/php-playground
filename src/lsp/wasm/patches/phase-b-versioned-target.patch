@@ -97,7 +97,7 @@ diff --git a/build.rs b/build.rs
      );
      write_if_changed(content);
 diff --git a/build_support/stub_availability.rs b/build_support/stub_availability.rs
---- a/build_support/stub_availability.rs
+--- /dev/null
 +++ b/build_support/stub_availability.rs
 @@ -0,0 +1,647 @@
 +//! Metadata-only PHP stub scanner, shared by cold indexes and stub parsing.
@@ -2247,6 +2247,7 @@ diff --git a/src/completion/context/class_completion/attributes.rs b/src/complet
 +        .map(|(_, line)| line)
 +        .collect();
      let cursor_line = position.line as usize;
+-
 -    // First check brace depth at the cursor line to know whether we are
 -    // at the top level or inside a class body.
 -    let depth = {
@@ -2265,7 +2266,6 @@ diff --git a/src/completion/context/class_completion/attributes.rs b/src/complet
 -        }
 -        d
 -    };
--
 +    let depth = i32::from(class_body);
  
      // Scan forward from the line after the cursor, skipping blank lines
@@ -2477,10 +2477,10 @@ diff --git a/src/completion/context/class_completion/mod.rs b/src/completion/con
  
          // When the prefix starts with an alias (e.g. `OA\Re` where
          // `use OpenApi\Attributes as OA`), expand it to the FQN form
-@@ -230,24 +268,6 @@
-         } else {
+@@ -231,24 +269,6 @@
              file_namespace
          };
+ 
 -        // When the user is typing a namespace-qualified reference (e.g.
 -        // `http\En`, `\App\Models\U`, or `\Demo`), the editor may treat
 -        // `\` as a word boundary and only replace the text after the
@@ -2499,9 +2499,9 @@ diff --git a/src/completion/context/class_completion/mod.rs b/src/completion/con
 -        } else {
 -            None
 -        };
- 
          let mut seen_fqns: HashSet<String> = HashSet::new();
          let mut items: Vec<CompletionItem> = Vec::new();
+ 
 @@ -272,7 +292,7 @@
          // backslash (e.g. `\Cassa`) as namespace-qualified so labels
          // stay as FQNs in explicit-global-namespace mode.
@@ -3112,6 +3112,7 @@ diff --git a/src/completion/context/function_completion.rs b/src/completion/cont
                      } else {
                          None
                      };
+-
 -                    // When there's a conflict, use the leading-backslash
 -                    // FQN so the call resolves without an import.
 -                    let (insert_text, filter_text) = if has_conflict {
@@ -3124,7 +3125,6 @@ diff --git a/src/completion/context/function_completion.rs b/src/completion/cont
 -                            info.name.to_string(),
 -                        )
 -                    };
--
 +                    let insert_text = build_callable_snippet(&call_name, &info.parameters);
 +                    let filter_text = info.name.to_string();
  
@@ -3156,12 +3156,12 @@ diff --git a/src/completion/context/function_completion.rs b/src/completion/cont
                      } else {
                          None
                      };
+-
 -                    let (insert_text, filter_text) = if has_conflict {
 -                        (format!("\\{fqn}()$0"), format!("\\{fqn}"))
 -                    } else {
 -                        (format!("{sn}()$0"), sn.to_string())
 -                    };
--
 +                    let insert_text = format!("{call_name}()$0");
 +                    let filter_text = sn.to_string();
  
@@ -3203,7 +3203,7 @@ diff --git a/src/completion/context/function_completion.rs b/src/completion/cont
                  );
              }
 diff --git a/src/completion/context/import_context.rs b/src/completion/context/import_context.rs
---- a/src/completion/context/import_context.rs
+--- /dev/null
 +++ b/src/completion/context/import_context.rs
 @@ -0,0 +1,374 @@
 +//! The active import item, shared by classification, candidate search and edits.
@@ -4876,16 +4876,16 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 -//! user is mid-keystroke (an unclosed call, a bare `->`/`?->` with
 -//! nothing after it).  Shared by [`super::member_access`] and
 -//! [`super::named_args`].
+-
 +//! Temporary parser recovery inserts only at an original canonical cursor.
 +//! All original bytes, including literal bodies and line terminators, survive.
 +use crate::Backend;
-+use tower_lsp_server::gen_lsp_types::Position;
+ use tower_lsp_server::gen_lsp_types::Position;
  
--use tower_lsp_server::gen_lsp_types::Position;
 -use crate::Backend;
 -use crate::text_position::utf16_col_to_byte_offset;
 -
--
+ impl Backend {
 -    /// Patch incomplete member-access expressions for parser recovery.
 -    ///
 -    /// When the cursor is right after `->` or `?->` and the line has no
@@ -4893,7 +4893,6 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 -    /// statement (e.g. an arrow function body).  This inserts a dummy
 -    /// identifier and semicolon (`_x;`) at the cursor so the parser can
 -    /// recover the surrounding structure.
- impl Backend {
      pub(super) fn patch_incomplete_member_access(content: &str, position: Position) -> String {
 -        let line_idx = position.line as usize;
 -        let mut result = String::with_capacity(content.len() + 4);
@@ -4936,6 +4935,7 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 +        patched.insert_str(cursor, "_x;");
 +        patched
      }
+ 
 -    /// Insert `);` at the given cursor position in `content`.
 -    ///
 -    /// This produces a patched version of the source that the parser can
@@ -4943,20 +4943,10 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 -    /// (e.g. `$this->greet(|` where the closing `)` hasn't been typed
 -    /// yet).  Closing the call expression lets the parser recover the
 -    /// surrounding class/function structure.
- 
      pub(super) fn patch_content_at_cursor(content: &str, position: Position) -> String {
 -        let line_idx = position.line as usize;
 -        let mut result = String::with_capacity(content.len() + 2);
-+        let cursor = crate::text_position::position_to_byte_offset(content, position);
-+        if crate::text_position::offset_to_position(content, cursor) != position {
-+            return content.to_owned();
-+        }
-+        let mut patched = content.to_owned();
-+        patched.insert_str(cursor, ");");
-+        patched
-+    }
-+}
- 
+-
 -        for (i, line) in content.lines().enumerate() {
 -            if i == line_idx {
 -                let byte_col = utf16_col_to_byte_offset(line, position.character);
@@ -4965,6 +4955,26 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 -                result.push_str(&line[byte_col..]);
 -            } else {
 -                result.push_str(line);
+-            }
+-            result.push('\n');
++        let cursor = crate::text_position::position_to_byte_offset(content, position);
++        if crate::text_position::offset_to_position(content, cursor) != position {
++            return content.to_owned();
+         }
+-
+-        // Remove the trailing newline we may have added if the original
+-        // content did not end with one.
+-        if !content.ends_with('\n') && result.ends_with('\n') {
+-            result.pop();
+-        }
+-
+-        result
++        let mut patched = content.to_owned();
++        patched.insert_str(cursor, ");");
++        patched
+     }
+ }
++
 +#[cfg(test)]
 +mod original_byte_recovery_tests {
 +    use crate::Backend;
@@ -4985,17 +4995,9 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 +            } else if bytes[at] == b'\n' {
 +                line += 1;
 +                start = at + 1;
-             }
--            result.push('\n');
++            }
 +            at += 1;
-         }
--
--        // Remove the trailing newline we may have added if the original
--        // content did not end with one.
--        if !content.ends_with('\n') && result.ends_with('\n') {
--            result.pop();
--
--        result
++        }
 +        Position::new(line, before[start..].encode_utf16().count() as u32)
 +    }
 +    #[test]
@@ -5028,9 +5030,9 @@ diff --git a/src/completion/handler/patching.rs b/src/completion/handler/patchin
 +                    expected
 +                );
 +            }
-         }
-     }
- }
++        }
++    }
++}
 diff --git a/src/completion/handler/phpdoc.rs b/src/completion/handler/phpdoc.rs
 --- a/src/completion/handler/phpdoc.rs
 +++ b/src/completion/handler/phpdoc.rs
@@ -5075,8 +5077,8 @@ diff --git a/src/completion/handler/string_arguments.rs b/src/completion/handler
          let CompletionSite {
              uri,
              content,
--            cursor_offset,
              position,
+-            cursor_offset,
              ctx,
 +            ..
          } = site;
@@ -6228,8 +6230,8 @@ diff --git a/src/completion/source/code_context.rs b/src/completion/source/code_
 +                else {
                      i = end;
                      continue;
--                let mut j = i + newline + 1;
                  };
+-                let mut j = i + newline + 1;
                  while j < end && (bytes[j] == b' ' || bytes[j] == b'\t') {
                      j += 1;
                  }
@@ -6565,7 +6567,7 @@ diff --git a/src/completion/source/comment_position.rs b/src/completion/source/c
                      state = Lexical::LineComment;
                      i += 1;
                  } else if bytes[i] == b'/'
-@@ -188,22 +206,26 @@
+@@ -188,23 +206,27 @@
                  {
                      // Possible heredoc / nowdoc
                      i += 3;
@@ -6592,15 +6594,16 @@ diff --git a/src/completion/source/comment_position.rs b/src/completion/source/c
                          i += 1;
                      }
                      if !heredoc_label.is_empty() {
--                            if i < len && bytes[i] == b'\'' {
--                                i += 1;
--                            }
 +                        if quote.is_some_and(|quote| bytes.get(i) == Some(&quote)) {
 +                            i += 1;
 +                        }
                          if is_nowdoc {
+-                            if i < len && bytes[i] == b'\'' {
+-                                i += 1;
+-                            }
                              state = Lexical::Nowdoc;
                          } else {
+                             state = Lexical::Heredoc;
 @@ -216,7 +238,12 @@
                  }
              }
@@ -6723,11 +6726,11 @@ diff --git a/src/completion/source/comment_position.rs b/src/completion/source/c
 +    };
      if has_arrow {
 -        return ident_len > 0 && pos > 0 && bytes[pos - 1] == b'$';
+-    }
 -
 -    // ── Case 2: bare `$` or `$partialName` (variable interpolation) ─
 -    // The identifier may be empty (just `$`) or partially typed.
 -    pos > 0 && bytes[pos - 1] == b'$'
--    }
 -}
 +        let receiver_end = pos;
 +        while pos > 0 && crate::text_scan::is_php_identifier_byte(bytes[pos - 1]) {
@@ -9333,14 +9336,14 @@ diff --git a/src/selection_range.rs b/src/selection_range.rs
 diff --git a/src/server.rs b/src/server.rs
 --- a/src/server.rs
 +++ b/src/server.rs
-@@ -1079,43 +1079,13 @@
-     async fn on_type_formatting(
+@@ -1080,42 +1080,12 @@
          &self,
          params: DocumentOnTypeFormattingParams,
--        // Only handle Enter ("\n") for PHPDoc block generation.
      ) -> Result<Option<Vec<TextEdit>>> {
+-        // Only handle Enter ("\n") for PHPDoc block generation.
          if params.ch != "\n" {
              return Ok(None);
+         }
 -
 -        let uri = params.text_document.uri.to_string();
 -        let position = params.position;
@@ -9352,9 +9355,9 @@ diff --git a/src/server.rs b/src/server.rs
 -
 -        // This fires on every Enter, and generating the block resolves the
 -        // documented signature's types, so it stays off the request task.
-         }
+-        let backend = self.clone_for_blocking();
 -        let u = uri.clone();
-         let backend = self.clone_for_blocking();
++        let backend = self.clone_for_blocking();
          Ok(run_blocking_cancel_safe("on_type_formatting", move || {
 -            let offset = crate::text_position::position_to_offset(&content, position);
 -            let ctx = backend.file_context_at(&u, offset);
@@ -9403,7 +9406,7 @@ diff --git a/src/signature_help_tests.rs b/src/signature_help_tests.rs
      let pos = Position { line, character };
      detect_call_site_from_map(&sm, content, pos)
 diff --git a/src/stub_metadata.rs b/src/stub_metadata.rs
---- a/src/stub_metadata.rs
+--- /dev/null
 +++ b/src/stub_metadata.rs
 @@ -0,0 +1,43 @@
 +//! Shared, PHP-provenance-aware interpretation of stub version metadata.
@@ -9858,6 +9861,7 @@ diff --git a/src/text_position.rs b/src/text_position.rs
 -        } else {
 -            col += ch.len_utf16() as u32;
 -        }
+-    }
 -    // offset == content.len() (end of file)
 +    let offset = canonical_byte_offset(content, offset);
 +    let mut line = 0;
@@ -9865,7 +9869,7 @@ diff --git a/src/text_position.rs b/src/text_position.rs
 +    for (_, next) in line_breaks(&content[..offset]) {
 +        start = next;
 +        line += 1;
-     }
++    }
      Position {
          line,
 -        character: col,
@@ -9948,7 +9952,7 @@ diff --git a/src/text_position.rs b/src/text_position.rs
      let line = match line_starts.binary_search(&offset) {
          Ok(idx) => idx,
          Err(idx) => idx - 1,
-@@ -251,66 +275,53 @@
+@@ -251,67 +275,54 @@
  /// `\r` of a `\r\n` (CRLF) pair, so the sum-of-`len + 1` approach
  /// undercounts every preceding line by one byte on CRLF files and drifts
  /// the computed offset. Counting newline bytes directly stays correct for
@@ -10033,6 +10037,7 @@ diff --git a/src/text_position.rs b/src/text_position.rs
 -        } else {
 -            col += ch.len_utf16() as u32;
 -        }
+-    }
 -    // Position at end of content.
 +    let start = line_start_byte_offset(content, position.line as usize);
 +    let mut column = 0;
@@ -10041,9 +10046,10 @@ diff --git a/src/text_position.rs b/src/text_position.rs
 +            return start + relative;
 +        }
 +        column += ch.len_utf16() as u32;
-     }
++    }
      content.len()
  }
+ 
 @@ -331,38 +342,30 @@
  /// Handles UTF-16 column widths, end-of-line clamping, and trailing
  /// content without a newline.
@@ -10899,7 +10905,7 @@ diff --git a/tests/integration/php_version.rs b/tests/integration/php_version.rs
 +    );
 +}
 diff --git a/tests/native_versioned_embedded.rs b/tests/native_versioned_embedded.rs
---- a/tests/native_versioned_embedded.rs
+--- /dev/null
 +++ b/tests/native_versioned_embedded.rs
 @@ -0,0 +1,353 @@
 +use phpantom_lsp::{Backend, types::PhpVersion};

@@ -4,8 +4,8 @@
   "archiveSHA": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
   "patchSHA": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
   "expectedSetSHA": "aec63141b2ffcf47ececd56a5ac3ae82cef0cf5a8fc6bf4354fb17637a65133b",
-  "runtimePatchSHA": "15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4",
-  "runtimeFileManifestSHA": "70235e662b3f6f5149524bc2b7de484452537924bbe51e8be52b1b0d213921d9",
+  "runtimePatchSHA": "5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56",
+  "runtimeFileManifestSHA": "80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced",
   "files": {
     "attributes.patch": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
     "mago-syntax-1.58.2.crate": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",

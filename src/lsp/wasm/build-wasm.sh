@@ -164,8 +164,8 @@ assert "--target wasm32-wasip1" in manifest["build"]["command"]
 assert manifest["source"]["commit"] == "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668"
 assert manifest["source"]["archiveSha256"] == "f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d"
 assert manifest["source"]["cargoLockSha256"] == "0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d"
-assert manifest["source"]["appliedPhaseBPatchSha256"] == "15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4"
-assert manifest["source"]["appliedFileManifestSha256"] == "70235e662b3f6f5149524bc2b7de484452537924bbe51e8be52b1b0d213921d9"
+assert manifest["source"]["appliedPhaseBPatchSha256"] == "5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56"
+assert manifest["source"]["appliedFileManifestSha256"] == "80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced"
 assert manifest["stubs"]["commit"] == "2049ca3cfa1feabf52db074108fe776a5713cf02"
 assert manifest["stubs"]["resolvedCommitMarker"] == manifest["stubs"]["commit"]
 assert manifest["stubs"]["archiveSha256"] == "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7"

@@ -32,9 +32,11 @@ archive SHA-256
 Cargo.lock SHA-256
 `0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d`. The
 build applies patch SHA-256
-`15282a76ff8e80d516444b562cf912e6ed3e4b8db9cf09c6a18f48de44d3b8b4` and
+`5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56` and
 checks all 134 changed source files against the adjacent file manifest before
 compilation.
+
+パッチは上記 SHA の配布アーカイブを基準に生成し、GNU patch の `--fuzz=0` で検査・適用します。Git 由来の逆適用ツリーとの往復一致だけでは、配布入力との一致を保証しません。適用後は固定アーカイブと134後イメージから作る型付き期待集合で、追加・欠落・型・hash・symlink を照合します。
 
 The full JetBrains stubs pin is
 `2049ca3cfa1feabf52db074108fe776a5713cf02`, archive SHA-256
