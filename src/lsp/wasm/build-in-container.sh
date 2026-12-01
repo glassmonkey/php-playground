@@ -11,11 +11,11 @@ expected_stubs_sha256='3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5
 phase_a_patch_sha256='9ba5fdfbe29fcfacc974611159c6aaf6bcdc15797e0e2a2c6cbf6989ad93f3d9'
 reviewed_phase_b_diff_sha256='e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d'
 phase_b_bundle_sha256='60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3'
-phase_b_patch_sha256='5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56'
-phase_b_file_manifest_sha256='80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced'
+phase_b_patch_sha256='5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89'
+phase_b_file_manifest_sha256='9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135'
 patch_file='/opt/phpantom/patches/phase-b-versioned-target.patch'
 file_manifest='/opt/phpantom/patches/phase-b-versioned-target.files.json'
-grammar_input_manifest_sha256='6511eb143ea26fe64a908193418b62aabbe2375a0ac32f5b3e561462460092d2'
+grammar_input_manifest_sha256='41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d'
 grammar_tool='/opt/phpantom/grammar-inputs/workspace.py'
 grammar_proof='/output/grammar-workspace.expected.json'
 grammar_expected_sha256=''
@@ -201,6 +201,32 @@ PYRESULT
 		--manifest-path "$source_root/Cargo.toml" --lib grammar_ \
 		-- --show-output >"$grammar_log" 2>&1
 
+	# A broad filter must not silently omit either generation/classmap contract.
+	for required in \
+		lsp_dispatch::grammar_policy_tests::grammar_opener_public_contract \
+		lsp_dispatch::grammar_policy_tests::grammar_classmap_delayed_scan_and_parse_publication \
+		lsp_dispatch::grammar_policy_tests::grammar_classmap_generated_user_stub_contract; do
+		if ! grep -Fxq "test ${required} ... ok" "$grammar_log"; then
+			printf 'Required classmap generation contract did not pass: %s\n' "$required" >&2
+			exit 1
+		fi
+	done
+
+	# Bind the lexer/CST oracle to this build's artifacts, not a pre-existing executable.
+	opener_args=()
+	for dependency in mago_syntax mago_syntax_core mago_database mago_allocator mago_span serde_json; do
+		mapfile -t libraries < <(find "$CARGO_TARGET_DIR/debug/deps" -maxdepth 1 -name "lib${dependency}-*.rlib" -print)
+		if [[ "${#libraries[@]}" -ne 1 ]]; then
+			printf 'Expected exactly one %s artifact for opener oracle; got %s\n' "$dependency" "${#libraries[@]}" >&2
+			exit 1
+		fi
+		opener_args+=(--extern "$dependency=${libraries[0]}")
+	done
+	rustc --edition=2024 -D warnings "$source_root/build_support/grammar-opener-probe.rs" \
+		-L "dependency=$CARGO_TARGET_DIR/debug/deps" "${opener_args[@]}" -o "$attempt_root/grammar-opener-probe"
+	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-cases.json" > /output/grammar-opener-cases.json
+	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-public.json" > /output/grammar-opener-public.json
+
 	rustc --edition=2024 --test "$source_root/build_support/stub_availability.rs" \
 		-o "$attempt_root/stub-availability-tests"
 	"$attempt_root/stub-availability-tests" > /output/stub-availability-tests.log 2>&1
@@ -247,7 +273,7 @@ summary = {
         "phase_b_patch_sha256": os.environ["PHPANTOM_PHASE_B_PATCH_SHA256"],
         "file_manifest_sha256": os.environ["PHPANTOM_PHASE_B_FILE_MANIFEST_SHA256"],
     },
-    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f"},
+    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4"},
     "stubs": {
         "commit": "2049ca3cfa1feabf52db074108fe776a5713cf02",
         "archive_sha256": "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7",
@@ -456,7 +482,7 @@ provenance = {
         "appliedPhaseBPatchSha256": os.environ["PHPANTOM_PHASE_B_PATCH_SHA256"],
         "appliedFileManifestSha256": os.environ["PHPANTOM_PHASE_B_FILE_MANIFEST_SHA256"],
     },
-    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f"},
+    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4"},
     "stubs": {
         "repository": "JetBrains/phpstorm-stubs",
         "commit": os.environ["PHPANTOM_STUBS_COMMIT"],

@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import {validateJsonRpcResultResponse,validateJsonRpcErrorResponse, validateOnTypeFormattingEdits, validateSelectedCompletionPair, validateOutsidePhpCompletion, decodePositionFixtureRows } from './completion-contract.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -487,7 +488,7 @@ for (const scenario of [
         const manifest={phase:'B',phpTarget:'8.0',buildIdentity:'metadata-fixture',
             source:{commit:'49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668',archiveSha256:'f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d',cargoLockSha256:'0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d',appliedPhaseBPatchSha256:currentPatch,appliedFileManifestSha256:currentFileManifest},
             stubs:{commit:'2049ca3cfa1feabf52db074108fe776a5713cf02'},
-            grammarInputs:{manifestSha256:'6511eb143ea26fe64a908193418b62aabbe2375a0ac32f5b3e561462460092d2',archiveSha256:'d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8',patchSha256:'5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f',magoVersion:'1.58.2',workspaceExpectedSha256:'a'.repeat(64),workspaceLockSha256:'49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b'},
+            grammarInputs:{manifestSha256:'41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d',archiveSha256:'d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8',patchSha256:'17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4',magoVersion:'1.58.2',workspaceExpectedSha256:'a'.repeat(64),workspaceLockSha256:'49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b'},
             artifact:{file:'deliberately-absent.wasm',bytes:0,sha256:'0'.repeat(64)}};
         scenario.change(manifest);
         const input=path.join(directory,'provenance.json');
@@ -515,4 +516,22 @@ test('unified patch context markers preserve pins while added source whitespace 
     assert.throws(()=>validatePatchWhitespace('+source\t\n'),/Added source/);
     assert.throws(()=>validatePatchWhitespace('  \n'),/context/);
     assert.throws(()=>validatePatchWhitespace('+source\r\n'),/LF/);
+});
+
+
+test('opener oracle keeps the fixed 34 ordered cases and independent span/value expectations',()=>{
+    const rows=JSON.parse(readFileSync(path.join(moduleDir,'grammar-opener-cases.json'),'utf8'));
+    assert.equal(rows.length,34);
+    assert.equal(new Set(rows.map(row=>row.name)).size,34);
+    assert.equal(rows.filter(row=>row.publicCheck).length,4);
+    assert.equal(rows.filter(row=>row.validPHP).length,25);
+    for(const row of rows){
+        assert.equal(typeof row.source,'string');
+        assert.equal(typeof row.validPHP,'boolean');
+        if(row.documentExpected){
+            const bytes=Buffer.from(row.source);
+            assert.equal(bytes.subarray(...row.expectedClose).toString(),row.label);
+            assert.ok(Array.isArray(row.expectedValueBytes));
+        }
+    }
 });

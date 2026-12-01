@@ -96,6 +96,2047 @@ diff --git a/build.rs b/build.rs
          "pub(crate) static STUB_CONSTANT_MAP: [(&str, usize); 0] = [];\n",
      );
      write_if_changed(content);
+diff --git a/build_support/grammar-opener-cases.json b/build_support/grammar-opener-cases.json
+--- /dev/null
++++ b/build_support/grammar-opener-cases.json
+@@ -0,0 +1,858 @@
++[
++  {
++    "name": "original-quoted-vt-rejected",
++    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "lf-bare",
++    "source": "<?php\n$value = <<<END\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "lf-single",
++    "source": "<?php\n$value = <<<'END'\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "lf-double",
++    "source": "<?php\n$value = <<<\"END\"\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "crlf-bare",
++    "source": "<?php\r\n$value = <<<END\r\n7\r\nEND;\r\necho $value;\r\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      24
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "crlf-single",
++    "source": "<?php\r\n$value = <<<'END'\r\n7\r\nEND;\r\necho $value;\r\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      29,
++      32
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "crlf-double",
++    "source": "<?php\r\n$value = <<<\"END\"\r\n7\r\nEND;\r\necho $value;\r\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      29,
++      32
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "cr-bare",
++    "source": "<?php\r$value = <<<END\r7\rEND;\recho $value;\r",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "cr-single",
++    "source": "<?php\r$value = <<<'END'\r7\rEND;\recho $value;\r",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "cr-double",
++    "source": "<?php\r$value = <<<\"END\"\r7\rEND;\recho $value;\r",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "unicode-first-bare",
++    "source": "<?php\n$value = <<<猫\n7\n猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "unicode-first-single",
++    "source": "<?php\n$value = <<<'猫'\n7\n猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "unicode-first-double",
++    "source": "<?php\n$value = <<<\"猫\"\n7\n猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ascii-unicode-bare",
++    "source": "<?php\n$value = <<<D猫\n7\nD猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      29
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ascii-unicode-single",
++    "source": "<?php\n$value = <<<'D猫'\n7\nD猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      31
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ascii-unicode-double",
++    "source": "<?php\n$value = <<<\"D猫\"\n7\nD猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      31
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "space-bare",
++    "source": "<?php\n$value = <<< END\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "space-single",
++    "source": "<?php\n$value = <<< 'END'\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "space-double",
++    "source": "<?php\n$value = <<< \"END\"\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "tab-bare",
++    "source": "<?php\n$value = <<<\tEND\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "tab-single",
++    "source": "<?php\n$value = <<<\t'END'\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "tab-double",
++    "source": "<?php\n$value = <<<\t\"END\"\n7\nEND;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "vt-bare",
++    "source": "<?php\n$value = <<<\u000bEND\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "vt-single",
++    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "vt-double",
++    "source": "<?php\n$value = <<<\u000b\"END\"\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ff-bare",
++    "source": "<?php\n$value = <<<\fEND\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ff-single",
++    "source": "<?php\n$value = <<<\f'END'\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "ff-double",
++    "source": "<?php\n$value = <<<\f\"END\"\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "newline-before-bare-label",
++    "source": "<?php\n$value = <<<\nEND\n7\nEND;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "binary-prefix-cr-unicode",
++    "source": "<?php\r$value = B<<<'猫'\r7\r猫;\recho $value;\r",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "mixed-body-raw-nowdoc",
++    "source": "<?php\r\n$value = <<<'END'\r\na\r猫\n$literal\\tail\r\nEND;\r\necho $value;\r\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      97,
++      13,
++      231,
++      140,
++      171,
++      10,
++      36,
++      108,
++      105,
++      116,
++      101,
++      114,
++      97,
++      108,
++      92,
++      116,
++      97,
++      105,
++      108
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      47,
++      50
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "a\r猫\n$literal\\tail",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "digit-label-invalid",
++    "source": "<?php\n$value = <<<9END\n7\n9END;\necho $value;\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "9END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      29
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "short-enabled",
++    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      12,
++      21
++    ],
++    "expectedClose": [
++      23,
++      26
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    }
++  },
++  {
++    "name": "short-disabled",
++    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n",
++    "validPHP": true,
++    "documentExpected": false,
++    "label": "猫",
++    "expectedValueBytes": [
++      60,
++      63,
++      10,
++      36,
++      118,
++      97,
++      108,
++      117,
++      101,
++      32,
++      61,
++      32,
++      60,
++      60,
++      60,
++      39,
++      231,
++      140,
++      171,
++      39,
++      10,
++      55,
++      10,
++      231,
++      140,
++      171,
++      59,
++      10,
++      101,
++      99,
++      104,
++      111,
++      32,
++      36,
++      118,
++      97,
++      108,
++      117,
++      101,
++      59,
++      10
++    ],
++    "expectedOpen": [
++      12,
++      21
++    ],
++    "expectedClose": [
++      23,
++      26
++    ],
++    "shortTags": false,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 0
++    }
++  }
++]
+diff --git a/build_support/grammar-opener-probe.rs b/build_support/grammar-opener-probe.rs
+--- /dev/null
++++ b/build_support/grammar-opener-probe.rs
+@@ -0,0 +1,136 @@
++use mago_allocator::LocalArena;
++use mago_database::file::FileId;
++use mago_span::HasSpan;
++use mago_syntax::cst::cst::{DocumentString, StringPart};
++use mago_syntax::lexer::Lexer;
++use mago_syntax::settings::{LexerSettings, ParserSettings};
++use mago_syntax::walker::Walker;
++use mago_syntax_core::input::Input;
++use serde_json::{Value, json};
++
++struct Documents;
++impl<'a> Walker<'a, 'a, Vec<Value>> for Documents {
++    fn walk_in_document_string(&self, node: &'a DocumentString<'a>, output: &mut Vec<Value>) {
++        let parts: Vec<Value> = node.parts.iter().map(|part| match part {
++            StringPart::Literal(p) => json!({"raw":p.raw,"value":p.value,"span":[p.span.start.offset,p.span.end.offset]}),
++            _ => json!({"expression":true}),
++        }).collect();
++        let value: Option<Vec<u8>> = node
++            .parts
++            .iter()
++            .map(|part| match part {
++                StringPart::Literal(p) => p.value.map(|v| v.to_vec()),
++                _ => None,
++            })
++            .collect::<Option<Vec<Vec<u8>>>>()
++            .map(|v| v.concat());
++        output.push(json!({"kind":format!("{:?}",node.kind),"label":node.label,"prefix":node.prefix.as_ref().map(|p|json!({"raw":p.value,"span":[p.span.start.offset,p.span.end.offset]})),"open":[node.open.start.offset,node.open.end.offset],"close":[node.close.start.offset,node.close.end.offset],"parts":parts,"decodedValue":value}));
++    }
++}
++fn main() {
++    let path = std::env::args().nth(1).expect("fixed fixture input");
++    let fixtures: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
++    let mut output = Vec::new();
++    let mut mismatches = Vec::new();
++    for f in fixtures.as_array().unwrap() {
++        let name = f["name"].as_str().unwrap();
++        let source = f["source"].as_str().unwrap().as_bytes();
++        let file = FileId::new(name.as_bytes());
++        let settings = LexerSettings {
++            enable_short_tags: f["shortTags"].as_bool().unwrap(),
++            enable_attributes: true,
++        };
++        let mut lexer = Lexer::new(Input::new(file, source), settings);
++        let mut tokens = Vec::new();
++        let mut lexical_errors = Vec::new();
++        while let Some(result) = lexer.advance() {
++            match result {
++                Ok(token) => {
++                    let start = token.start.offset as usize;
++                    let end = start + token.value.len();
++                    if source.get(start..end) != Some(token.value) {
++                        mismatches.push(format!("{name}: token original bytes/span"));
++                    }
++                    tokens.push(json!({"kind":format!("{:?}",token.kind),"start":start,"end":end,"raw":token.value}));
++                }
++                Err(error) => {
++                    let span = error.span();
++                    lexical_errors.push(json!({"kind":format!("{error:?}"),"message":error.to_string(),"span":[span.start.offset,span.end.offset]}));
++                    break;
++                }
++            }
++        }
++        let arena = LocalArena::new();
++        let program = mago_syntax::parser::parse_file_content_with_settings(
++            &arena,
++            file,
++            source,
++            ParserSettings {
++                lexer: settings,
++                ..Default::default()
++            },
++        );
++        let diagnostics:Vec<Value>=program.errors.iter().map(|error|{let span=error.span();json!({"kind":format!("{error:?}"),"message":error.to_string(),"span":[span.start.offset,span.end.offset]})}).collect();
++        if program.source_text != source {
++            mismatches.push(format!("{name}: parser source byte preservation"));
++        }
++        let mut docs = Vec::new();
++        Documents.walk_program(program, &mut docs);
++        let accepted = diagnostics.is_empty();
++        if accepted != f["validPHP"].as_bool().unwrap() {
++            mismatches.push(format!("{name}: parser validity"));
++        }
++        if f["documentExpected"] == true {
++            if docs.len() != 1 {
++                mismatches.push(format!("{name}: one document"));
++            } else {
++                let doc = &docs[0];
++                if doc["label"] != json!(f["label"].as_str().unwrap().as_bytes()) {
++                    mismatches.push(format!("{name}: label bytes"));
++                }
++                // The lexer token includes B/b; the CST deliberately stores that byte in prefix.
++                let token_start = f["expectedOpen"][0].as_u64().unwrap() as usize;
++                let token_end = f["expectedOpen"][1].as_u64().unwrap() as usize;
++                let prefix_len = usize::from(matches!(source[token_start], b'b' | b'B'));
++                let expected_prefix = if prefix_len == 1 {
++                    json!({"raw":&source[token_start..token_start+1],"span":[token_start,token_start+1]})
++                } else {
++                    Value::Null
++                };
++                if doc["prefix"] != expected_prefix {
++                    mismatches.push(format!("{name}: original prefix bytes/span"));
++                }
++                if doc["open"] != json!([token_start + prefix_len, token_end])
++                    || doc["close"] != f["expectedClose"]
++                {
++                    mismatches.push(format!("{name}: original open/close span"));
++                }
++                if doc["decodedValue"] != f["expectedValueBytes"] {
++                    mismatches.push(format!("{name}: literal value"));
++                }
++            }
++            let starts: Vec<&Value> = tokens
++                .iter()
++                .filter(|t| t["kind"].as_str().unwrap().starts_with("DocumentStart"))
++                .collect();
++            let ends: Vec<&Value> = tokens
++                .iter()
++                .filter(|t| t["kind"] == "DocumentEnd")
++                .collect();
++            if starts.len() != 1 || ends.len() != 1 {
++                mismatches.push(format!("{name}: document token pair"));
++            } else if json!([starts[0]["start"], starts[0]["end"]]) != f["expectedOpen"]
++                || json!([ends[0]["start"], ends[0]["end"]]) != f["expectedClose"]
++            {
++                mismatches.push(format!("{name}: token span"));
++            }
++        } else if f["shortTags"] == false && (!docs.is_empty() || program.has_script()) {
++            mismatches.push(format!("{name}: disabled short tag must remain inline"));
++        }
++        output.push(json!({"name":name,"sourceBytes":source,"programSourceBytes":program.source_text,"parserAccepted":accepted,"diagnostics":diagnostics,"lexicalErrors":lexical_errors,"tokens":tokens,"documents":docs}));
++    }
++    println!("{}", json!({"rows":output,"mismatches":mismatches}));
++    if !mismatches.is_empty() {
++        std::process::exit(1);
++    }
++}
+diff --git a/build_support/grammar-opener-public.json b/build_support/grammar-opener-public.json
+--- /dev/null
++++ b/build_support/grammar-opener-public.json
+@@ -0,0 +1,1035 @@
++[
++  {
++    "name": "original-quoted-vt-rejected",
++    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "7d44e14972b5db0c4a276de5aeaaae1fa92028919d3de7643b3716f1eae7d40d",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "lf-bare",
++    "source": "<?php\n$value = <<<END\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "cf653bf313045dd5268cfb13c990125a5635c26b3a0f6d21cd7bd84771516e4f",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "lf-single",
++    "source": "<?php\n$value = <<<'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "196b62a3ac93bec707460a772f5fb4a1902ad1cb9345e5946bdf9d743e2a3a9c",
++    "publicCheck": true,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "lf-double",
++    "source": "<?php\n$value = <<<\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "58644c98d2bdce377ad33453c01ceb23277209fad092e5662de757a88d072986",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "crlf-bare",
++    "source": "<?php\r\n$value = <<<END\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      24
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "00dc03026b72738241a8d1e3e5b99b3573bd0bfc29a5977095f0bcbd231748be",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "crlf-single",
++    "source": "<?php\r\n$value = <<<'END'\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      29,
++      32
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "f86be469f50bf802a1d92454a99507e3dcefd5513bd173d4a5665ca3ac4d0cfb",
++    "publicCheck": true,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "crlf-double",
++    "source": "<?php\r\n$value = <<<\"END\"\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      29,
++      32
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "030f291b695891f0de023fd3e3b11d3090255299601c2ebf39960ba44ee749c7",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "cr-bare",
++    "source": "<?php\r$value = <<<END\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "9ba01adaf22d0d604c4ebbadb48b99a8468c53da1a7eae8abf6d23d32fb5b581",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "cr-single",
++    "source": "<?php\r$value = <<<'END'\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "050b8b4f4de85dd72e4cbf76d03ddb5ee9df5d4f6c0dfedbfbfce2d1031e820d",
++    "publicCheck": true,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "cr-double",
++    "source": "<?php\r$value = <<<\"END\"\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "4807a3d54e8345f08aab41063cd992b3a9c1f526f37820c6aaf44eec485662b9",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "unicode-first-bare",
++    "source": "<?php\n$value = <<<猫\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      22
++    ],
++    "expectedClose": [
++      24,
++      27
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "3522d63aae7515613424b4d1e0df536dc608ae81c5e1f8aaa0189a85f4178458",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "unicode-first-single",
++    "source": "<?php\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "cf485c70479378a1e969ba4d79f437ac0f80518186405de9a49c05b7128c72ec",
++    "publicCheck": true,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "unicode-first-double",
++    "source": "<?php\n$value = <<<\"猫\"\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      24
++    ],
++    "expectedClose": [
++      26,
++      29
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "3a203f393a4bc13e608d7267ecda44b21f29bc7e4f53697a49410b2a74813a66",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ascii-unicode-bare",
++    "source": "<?php\n$value = <<<D猫\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      29
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "a9ab394401500838ab96b483e239d718aeab41878fb28b799c087ae55f18fc04",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ascii-unicode-single",
++    "source": "<?php\n$value = <<<'D猫'\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      31
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "fba44911343389a7e9385cd10f509795927140201284ad73f7611849ea96c992",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ascii-unicode-double",
++    "source": "<?php\n$value = <<<\"D猫\"\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "D猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      31
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "b073bd2aa2118c96a7ef93eb099326e77c9eaa3c79a6816c5e5edb072bd4d8a8",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "space-bare",
++    "source": "<?php\n$value = <<< END\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "7d85204716a22dbfe52b174564c83257b710a8548cb8fe4fa508858423406a2c",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "space-single",
++    "source": "<?php\n$value = <<< 'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "db2e9a70fea0659ea85ff2a62d04c7fd66e0a73e159f926602c8deda3ca738c9",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "space-double",
++    "source": "<?php\n$value = <<< \"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "ca8dfc63bed3e5cbdb6229beeed21f847767224212cf9d54a8ecc4b6a84664c4",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "tab-bare",
++    "source": "<?php\n$value = <<<\tEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "5cdc435a83fab718fd67fc4d393158c350c1a96d2fd89ec678e2420db1304e36",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "tab-single",
++    "source": "<?php\n$value = <<<\t'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "e51b20c6a092c9ade9f71e972aee0a1faae22ee6024c712033fe0adb418b4e22",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "tab-double",
++    "source": "<?php\n$value = <<<\t\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "8dbb2d1ba00cb6b0bb5d54559f4cdee6ea0c9c9e329486d6eeebaf3644b4bf24",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "vt-bare",
++    "source": "<?php\n$value = <<<\u000bEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "f3198c67f15e375310b6e19eb19adabadb8520583da9a4dac03de8b1a55bb1ae",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "vt-single",
++    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "7d44e14972b5db0c4a276de5aeaaae1fa92028919d3de7643b3716f1eae7d40d",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "vt-double",
++    "source": "<?php\n$value = <<<\u000b\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "d9753d18722f4b4bf1b46a53327fbf102e87c677b1cd2e3a2401a47b105f7964",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ff-bare",
++    "source": "<?php\n$value = <<<\fEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "a00733f021c5db0b2ead0534b831843eeeb33f500f59664ce3d8bc3cc03caef7",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ff-single",
++    "source": "<?php\n$value = <<<\f'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "d49b7e9936c0a56bf7d40bb2267da04246eaeff553ab7a339e72d8202e80dfc9",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "ff-double",
++    "source": "<?php\n$value = <<<\f\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "double",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "9e6368cd41f7ecd13be54fe72d0c1c8b08bd59acfbd4df4fb5b643a09ca9d4c0",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "newline-before-bare-label",
++    "source": "<?php\n$value = <<<\nEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      28
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "4a0e712cf3e83f9e1bc6ea173d53d1391a65db7e2e9af9984f1e9e6a1c6f42e6",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "binary-prefix-cr-unicode",
++    "source": "<?php\r$value = B<<<'猫'\r7\r猫;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      15,
++      25
++    ],
++    "expectedClose": [
++      27,
++      30
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "b5b525b4e88fd615b22f5c1f0d61cf4e5efddfc6d246936b2751656265fab358",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "mixed-body-raw-nowdoc",
++    "source": "<?php\r\n$value = <<<'END'\r\na\r猫\n$literal\\tail\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "END",
++    "expectedValueBytes": [
++      97,
++      13,
++      231,
++      140,
++      171,
++      10,
++      36,
++      108,
++      105,
++      116,
++      101,
++      114,
++      97,
++      108,
++      92,
++      116,
++      97,
++      105,
++      108
++    ],
++    "expectedOpen": [
++      16,
++      26
++    ],
++    "expectedClose": [
++      47,
++      50
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "a\r猫\n$literal\\tail",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "c9eb930ce1f94df3ae3636291aed3512fd0c0bb0d21b0d569b96049970e7b8ec",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "digit-label-invalid",
++    "source": "<?php\n$value = <<<9END\n7\n9END;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": false,
++    "documentExpected": false,
++    "label": "9END",
++    "expectedValueBytes": null,
++    "expectedOpen": [
++      15,
++      23
++    ],
++    "expectedClose": [
++      25,
++      29
++    ],
++    "shortTags": true,
++    "kind": "bare",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "247e40660ed87e3bf606181cb94dc60e9bedbc88b5424e25167f353d4e539efd",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "short-enabled",
++    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": true,
++    "label": "猫",
++    "expectedValueBytes": [
++      55
++    ],
++    "expectedOpen": [
++      12,
++      21
++    ],
++    "expectedClose": [
++      23,
++      26
++    ],
++    "shortTags": true,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 1
++    },
++    "coreSourceSHA": "4140deaeddbda15e4899f0ade32526ae25edde650603dd082d5549bd41fb8a1a",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  },
++  {
++    "name": "short-disabled",
++    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
++    "validPHP": true,
++    "documentExpected": false,
++    "label": "猫",
++    "expectedValueBytes": [
++      60,
++      63,
++      10,
++      36,
++      118,
++      97,
++      108,
++      117,
++      101,
++      32,
++      61,
++      32,
++      60,
++      60,
++      60,
++      39,
++      231,
++      140,
++      171,
++      39,
++      10,
++      55,
++      10,
++      231,
++      140,
++      171,
++      59,
++      10,
++      101,
++      99,
++      104,
++      111,
++      32,
++      36,
++      118,
++      97,
++      108,
++      117,
++      101,
++      59,
++      10,
++      47,
++      42,
++      42,
++      32,
++      76,
++      69,
++      88,
++      69,
++      82,
++      95,
++      71,
++      51,
++      95,
++      68,
++      79,
++      67,
++      32,
++      42,
++      47,
++      10,
++      99,
++      108,
++      97,
++      115,
++      115,
++      32,
++      79,
++      112,
++      101,
++      110,
++      101,
++      114,
++      80,
++      114,
++      111,
++      98,
++      101,
++      32,
++      123,
++      125,
++      10
++    ],
++    "expectedOpen": [
++      12,
++      21
++    ],
++    "expectedClose": [
++      23,
++      26
++    ],
++    "shortTags": false,
++    "kind": "single",
++    "literalRaw": "7",
++    "oracleConfig": {
++      "short_open_tag": 0
++    },
++    "coreSourceSHA": "4140deaeddbda15e4899f0ade32526ae25edde650603dd082d5549bd41fb8a1a",
++    "publicCheck": false,
++    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
++    "expectedPHPErrorLine": 2
++  }
++]
 diff --git a/build_support/stub_availability.rs b/build_support/stub_availability.rs
 --- /dev/null
 +++ b/build_support/stub_availability.rs
@@ -1352,6 +3393,82 @@ diff --git a/src/classmap_scanner/vendor.rs b/src/classmap_scanner/vendor.rs
      result.package_roots = package_roots;
      result
  }
+diff --git a/src/classmap_scanner/walk.rs b/src/classmap_scanner/walk.rs
+--- a/src/classmap_scanner/walk.rs
++++ b/src/classmap_scanner/walk.rs
+@@ -129,7 +129,7 @@
+     }
+ }
+ 
+-/// Walk a set of directory roots across all CPU cores and return the
++/// Walk directory or explicit file roots across all CPU cores and return the
+ /// matching files of each.
+ ///
+ /// All the roots go into a *single* `ignore` walk, which matters twice
+@@ -144,7 +144,7 @@
+ ///
+ /// The result has one entry per input root, in root order, so callers
+ /// keep control over the concatenation order their duplicate-symbol
+-/// tie-break depends on.  Roots that are not directories yield an empty
++/// tie-break depends on.  Roots that are neither directories nor files yield an empty
+ /// entry, and a file below two overlapping roots is reported for both.
+ ///
+ /// Each root's files are sorted by path.  A parallel walk reaches files
+@@ -160,7 +160,12 @@
+     let mut roots_by_path: HashMap<&Path, Vec<usize>> = HashMap::new();
+     let mut distinct_roots: Vec<&Path> = Vec::new();
+     for (index, dir) in roots.iter().enumerate() {
+-        if !dir.is_dir() {
++        if !dir.is_dir() && !dir.is_file() {
++            continue;
++        }
++        // Explicit file roots bypass ignore::WalkBuilder entry filters.
++        // Apply the existing path/ancestor exclusion contract before enqueueing.
++        if dir.is_file() && opts.filters.is_excluded_path(dir, false) {
+             continue;
+         }
+         match roots_by_path.entry(dir.as_path()) {
+diff --git a/src/classmap_scanner/walk_tests.rs b/src/classmap_scanner/walk_tests.rs
+--- a/src/classmap_scanner/walk_tests.rs
++++ b/src/classmap_scanner/walk_tests.rs
+@@ -320,3 +320,37 @@
+         "a link into a skipped tree must not walk it: {files:?}"
+     );
+ }
++
++#[test]
++fn phase68_explicit_file_roots_keep_file_and_filter_boundaries() {
++    let root = tempfile::tempdir().unwrap();
++    let php = root.path().join("Only.php");
++    let sibling = root.path().join("Sibling.php");
++    let text = root.path().join("NotPhp.txt");
++    let missing = root.path().join("Missing.php");
++    for path in [&php, &sibling, &text] {
++        std::fs::write(path, "<?php class Present {} ").unwrap();
++    }
++    let empty = HashSet::new();
++    let opts = WalkOptions::new(vec![], &empty, IndexFilters::empty(), None);
++    assert_eq!(
++        walk_roots(&[php.clone(), text, missing, php.clone()], &opts),
++        vec![vec![php.clone()], vec![], vec![], vec![php.clone()]]
++    );
++    let skip = HashSet::from([php.clone()]);
++    let opts = WalkOptions::new(vec![], &skip, IndexFilters::empty(), None);
++    assert_eq!(
++        walk_roots(std::slice::from_ref(&php), &opts),
++        vec![Vec::<PathBuf>::new()]
++    );
++    let filters = Arc::new(IndexFilters::compile(
++        Some(root.path()),
++        &["Only.php".to_owned()],
++        &[],
++    ));
++    let opts = WalkOptions::new(vec![], &empty, filters, None);
++    assert_eq!(
++        walk_roots(std::slice::from_ref(&php), &opts),
++        vec![Vec::<PathBuf>::new()]
++    );
++}
 diff --git a/src/code_actions/change_visibility.rs b/src/code_actions/change_visibility.rs
 --- a/src/code_actions/change_visibility.rs
 +++ b/src/code_actions/change_visibility.rs
@@ -8074,7 +10191,7 @@ diff --git a/src/lsp_dispatch.rs b/src/lsp_dispatch.rs
 diff --git a/src/lsp_dispatch/grammar_policy_tests.rs b/src/lsp_dispatch/grammar_policy_tests.rs
 --- /dev/null
 +++ b/src/lsp_dispatch/grammar_policy_tests.rs
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,766 @@
 +use super::*;
 +
 +fn result(sut: &LspDispatcher, id: u64, method: &str, params: Value) -> Value {
@@ -8397,6 +10514,448 @@ diff --git a/src/lsp_dispatch/grammar_policy_tests.rs b/src/lsp_dispatch/grammar
 +    assert_eq!(
 +        sut.backend.get_file_content(uri).as_deref(),
 +        Some(commented.as_str())
++    );
++}
++// Classmap generation contracts use real publication and public RPC paths.
++fn grammar_classmap_log(case: &str, event: Value) {
++    eprintln!("GRAMMAR_CLASSMAP {}", json!({"case":case,"event":event}));
++}
++fn grammar_classmap_result(sut: &LspDispatcher, case: &str, method: &str, params: Value) -> Value {
++    let request = json!({"jsonrpc":"2.0","id":1,"method":method,"params":params});
++    let response = sut.handle(&request.to_string());
++    let parsed = response
++        .as_ref()
++        .map(|s| serde_json::from_str::<Value>(s).unwrap());
++    grammar_classmap_log(case, json!({"request":request,"response":parsed}));
++    let value = parsed.expect("public response");
++    assert_eq!(value["id"], 1);
++    assert!(value.get("error").is_none(), "{value}");
++    value["result"].clone()
++}
++fn grammar_classmap_class(
++    sut: &LspDispatcher,
++    case: &str,
++    token: &str,
++    fqn: &str,
++    present: bool,
++    expected_doc: &str,
++) {
++    let uri = format!("file:///phase68/{case}-consumer.php");
++    let source =
++        format!("<?php\nnamespace Phase68;\necho (new {token}) instanceof \\stdClass ? 7 : 99;\n");
++    open(sut, &uri, &source);
++    let start = 10usize; // authored ASCII "echo (new ", UTF16 == bytes
++    let end = start + token.len();
++    let got = grammar_classmap_result(
++        sut,
++        case,
++        "textDocument/completion",
++        json!({"textDocument":{"uri":uri},"position":{"line":2,"character":end},"context":{"triggerKind":1}}),
++    );
++    let selected = items(&got).into_iter().find(|x| x["data"]["m"] == fqn);
++    if !present {
++        assert!(selected.is_none(), "forbidden {fqn}: {got}");
++        return;
++    }
++    let item = selected.expect("required independently authored FQN");
++    let resolved = grammar_classmap_result(sut, case, "completionItem/resolve", item.clone());
++    let bare = fqn.rsplit('\\').next().unwrap();
++    let spelling = if token.starts_with('\\') {
++        format!("\\{fqn}")
++    } else {
++        bare.to_owned()
++    };
++    let snippet = format!("{spelling}()$0");
++    let edit = json!({"range":{"start":{"line":2,"character":start},"end":{"line":2,"character":end}},"newText":snippet});
++    let expected_source = format!(
++        "<?php\nnamespace Phase68;\necho (new {spelling}()) instanceof \\stdClass ? 7 : 99;\n"
++    );
++    for payload in [item, &resolved] {
++        assert_eq!(payload["label"], bare);
++        assert_eq!(payload["kind"], 7);
++        assert_eq!(payload["detail"], fqn);
++        assert_eq!(
++            payload["filterText"],
++            if token.starts_with('\\') {
++                spelling.as_str()
++            } else {
++                bare
++            }
++        );
++        assert_eq!(payload["data"], json!({"c":"","m":fqn,"k":"class","u":uri}));
++        assert_eq!(payload["insertText"], snippet);
++        assert_eq!(payload["insertTextFormat"], 2);
++        assert_eq!(payload["textEdit"], edit);
++        assert!(
++            payload
++                .get("additionalTextEdits")
++                .is_none_or(|v| v == &json!([]))
++        );
++        let cursor = source.find(token).unwrap();
++        let actual = format!(
++            "{}{}{}",
++            &source[..cursor],
++            payload["textEdit"]["newText"]
++                .as_str()
++                .unwrap()
++                .strip_suffix("$0")
++                .unwrap(),
++            &source[cursor + token.len()..]
++        );
++        assert_eq!(actual, expected_source);
++        grammar_classmap_log(
++            case,
++            json!({"selectedFQN":fqn,"payload":payload,"accepted":actual,"expected":expected_source}),
++        );
++    }
++    assert_eq!(
++        resolved["documentation"],
++        json!({"kind":"markdown","value":expected_doc})
++    );
++}
++fn grammar_classmap_global(
++    sut: &LspDispatcher,
++    case: &str,
++    token: &str,
++    name: &str,
++    present: bool,
++    marker: &str,
++) {
++    let uri = format!("file:///phase68/{case}-global.php");
++    let source = format!("<?php\necho (new {token}) instanceof {name} ? 7 : 99;\n");
++    open(sut, &uri, &source);
++    let end = 10 + token.len();
++    let got = grammar_classmap_result(
++        sut,
++        case,
++        "textDocument/completion",
++        json!({"textDocument":{"uri":uri},"position":{"line":1,"character":end},"context":{"triggerKind":1}}),
++    );
++    let selected = items(&got).into_iter().find(|x| x["data"]["m"] == name);
++    if !present {
++        assert!(selected.is_none(), "stale {name}: {got}");
++        return;
++    }
++    let item = selected.unwrap();
++    let resolved = grammar_classmap_result(sut, case, "completionItem/resolve", item.clone());
++    let snippet = format!("{name}()$0");
++    let expected = format!("<?php\necho (new {name}()) instanceof {name} ? 7 : 99;\n");
++    for p in [item, &resolved] {
++        assert_eq!(p["label"], name);
++        assert_eq!(p["kind"], 7);
++        assert_eq!(p["detail"], name);
++        assert_eq!(p["filterText"], name);
++        assert_eq!(p["data"], json!({"c":"","m":name,"k":"class","u":uri}));
++        assert_eq!(p["insertText"], snippet);
++        assert_eq!(p["insertTextFormat"], 2);
++        assert_eq!(
++            p["textEdit"],
++            json!({"range":{"start":{"line":1,"character":10},"end":{"line":1,"character":end}},"newText":snippet})
++        );
++        assert!(p.get("additionalTextEdits").is_none_or(|v| v == &json!([])));
++        let cursor = source.find(token).unwrap();
++        let actual = format!(
++            "{}{}{}",
++            &source[..cursor],
++            p["textEdit"]["newText"]
++                .as_str()
++                .unwrap()
++                .strip_suffix("$0")
++                .unwrap(),
++            &source[cursor + token.len()..]
++        );
++        assert_eq!(actual, expected);
++        grammar_classmap_log(
++            case,
++            json!({"payload":p,"accepted":actual,"expected":expected}),
++        );
++    }
++    assert_eq!(
++        resolved["documentation"],
++        json!({"kind":"markdown","value":format!("{marker}\n\n```php\n<?php\nclass {name}\n```")})
++    );
++}
++#[test]
++fn grammar_classmap_delayed_scan_and_parse_publication() {
++    use std::sync::atomic::Ordering;
++    use std::sync::{Arc, mpsc};
++    use std::time::Duration;
++    for (case, old, new) in [
++        ("g1-modern-to-legacy", (8, 3), (5, 6)),
++        ("g1-legacy-to-modern", (5, 6), (8, 3)),
++    ] {
++        let temporary = tempfile::tempdir().unwrap();
++        let root = temporary.path().join(case);
++        std::fs::create_dir(&root).unwrap();
++        std::fs::create_dir(root.join("src")).unwrap();
++        std::fs::write(
++            root.join("composer.json"),
++            r#"{"autoload":{"psr-4":{"":"src/"}}}"#,
++        )
++        .unwrap();
++        let source = "<?php\n/** OWN_DECLARATION_DOC */\n#[A] class LegacyCommentOnlyProbe {}\n";
++        let file = root.join("src/LegacyCommentOnlyProbe.php");
++        std::fs::write(&file, source).unwrap();
++        std::fs::write(
++            root.join("src/StableCurrentProbe.php"),
++            "<?php\n/** STABLE_DOC */\nclass StableCurrentProbe {}\n",
++        )
++        .unwrap();
++        let uri = crate::util::path_to_uri(&file);
++        let backend = crate::Backend::new_test_with_workspace(root.clone(), vec![]);
++        backend.set_php_version(crate::types::PhpVersion::new(old.0, old.1));
++        let package = crate::composer::read_composer_package(&root).unwrap();
++        backend.init_autoload_paths(&root, Some(&package));
++        let sut = Arc::new(LspDispatcher { backend });
++        let initial_scan = sut.backend.build_self_scan_composer(
++            &root,
++            "vendor",
++            Some(&package),
++            &std::collections::HashSet::new(),
++            None,
++        );
++        grammar_classmap_log(
++            case,
++            json!({"event":"initial-native-discovery","classes":initial_scan.classmap.keys().collect::<Vec<_>>() }),
++        );
++        sut.backend.publish_grammar_scan(initial_scan);
++        grammar_classmap_global(&sut, case, "Sta", "StableCurrentProbe", true, "STABLE_DOC");
++        grammar_classmap_global(
++            &sut,
++            case,
++            "Leg",
++            "LegacyCommentOnlyProbe",
++            old.0 >= 8,
++            "OWN_DECLARATION_DOC",
++        );
++        let (ready_tx, ready_rx) = mpsc::sync_channel(0);
++        let (go_tx, go_rx) = mpsc::sync_channel(0);
++        let worker_sut = Arc::clone(&sut);
++        let path = root.clone();
++        let worker_uri = uri.clone();
++        let worker = std::thread::spawn(move || {
++            let scan = worker_sut.backend.build_self_scan_composer(
++                &path,
++                "vendor",
++                Some(&package),
++                &std::collections::HashSet::new(),
++                None,
++            );
++            assert_eq!(
++                scan.classmap.contains_key("LegacyCommentOnlyProbe"),
++                old.0 >= 8
++            );
++            let parsed = worker_sut
++                .backend
++                .parse_ast_index_update_for_index(&worker_uri, source);
++            grammar_classmap_log(
++                case,
++                json!({"event":"stopped-before-publication","context":format!("{:?}",scan.source_context),"oldGeneration":worker_sut.backend.workspace.grammar_generation.load(Ordering::Acquire)}),
++            );
++            ready_tx.send(()).unwrap();
++            go_rx
++                .recv_timeout(Duration::from_secs(30))
++                .expect("explicit release, no timing-based success");
++            worker_sut.backend.publish_grammar_scan(scan);
++            let changed = worker_sut
++                .backend
++                .apply_ast_index_parse_results_batch(vec![parsed]);
++            grammar_classmap_log(
++                case,
++                json!({"event":"released-old-publication","astChanged":changed}),
++            );
++            assert!(!changed, "stale AST update must not publish");
++        });
++        ready_rx.recv_timeout(Duration::from_secs(30)).unwrap();
++        let old_generation = sut
++            .backend
++            .workspace
++            .grammar_generation
++            .load(Ordering::Acquire);
++        sut.backend
++            .set_php_version(crate::types::PhpVersion::new(new.0, new.1));
++        let current = sut
++            .backend
++            .workspace
++            .grammar_generation
++            .load(Ordering::Acquire);
++        assert!(current > old_generation);
++        grammar_classmap_log(
++            case,
++            json!({"event":"target-transition-complete-before-release","newTarget":new,"newGeneration":current}),
++        );
++        assert!(
++            !sut.backend.open_files.read().contains_key(&uri),
++            "declaration stays unopened; open-file skip is not the guard under test"
++        );
++        grammar_classmap_global(&sut, case, "Sta", "StableCurrentProbe", true, "STABLE_DOC");
++        grammar_classmap_global(
++            &sut,
++            case,
++            "Leg",
++            "LegacyCommentOnlyProbe",
++            new.0 >= 8,
++            "OWN_DECLARATION_DOC",
++        );
++        go_tx.send(()).unwrap();
++        worker.join().unwrap();
++        for _warm in [false, true] {
++            grammar_classmap_global(&sut, case, "Sta", "StableCurrentProbe", true, "STABLE_DOC");
++            grammar_classmap_global(
++                &sut,
++                case,
++                "Leg",
++                "LegacyCommentOnlyProbe",
++                new.0 >= 8,
++                "OWN_DECLARATION_DOC",
++            );
++        }
++        grammar_classmap_log(
++            case,
++            json!({"event":"public-contract-passed-after-release","generation":current}),
++        );
++    }
++}
++#[tokio::test]
++async fn grammar_classmap_generated_user_stub_contract() {
++    for (case, versions) in [
++        ("g2-modern-cold", vec![(8, 3)]),
++        ("g2-legacy-roundtrip", vec![(5, 6), (8, 3), (5, 6)]),
++    ] {
++        let temporary = tempfile::tempdir().unwrap();
++        let root = temporary.path().join(case);
++        std::fs::create_dir(&root).unwrap();
++        std::fs::create_dir_all(root.join("vendor/composer")).unwrap();
++        std::fs::create_dir(root.join("hidden")).unwrap();
++        std::fs::write(
++            root.join("composer.json"),
++            r#"{"autoload":{"classmap":["hidden/odd.php"]}}"#,
++        )
++        .unwrap();
++        let source = "<?php\nnamespace Phase68;\n/** USER_STD_DOC */\n#[A] class stdClass {}\n";
++        let file = root.join("hidden/odd.php");
++        std::fs::write(&file, source).unwrap();
++        std::fs::write(
++            root.join("vendor/composer/autoload_classmap.php"),
++            "<?php\nreturn [\n 'Phase68\\\\stdClass' => $baseDir . '/hidden/odd.php',\n];\n",
++        )
++        .unwrap();
++        let backend = crate::Backend::new_test_with_workspace(root.clone(), vec![]);
++        let mut config = backend.config();
++        config.indexing.strategy = Some(crate::config::IndexingStrategy::Composer);
++        backend.set_config(config);
++        let first = versions[0];
++        backend.set_php_version(crate::types::PhpVersion::new(first.0, first.1));
++        let package = crate::composer::read_composer_package(&root).unwrap();
++        assert!(crate::composer::extract_scan_dirs(&package).psr4.is_empty());
++        let generated = crate::composer::parse_autoload_classmap(&root, "vendor");
++        assert_eq!(generated.get("Phase68\\stdClass"), Some(&file));
++        backend
++            .init_single_project(
++                &root,
++                crate::types::PhpVersion::new(first.0, first.1),
++                Some(package),
++                None,
++            )
++            .await;
++        let uri = crate::util::path_to_uri(&file);
++        assert!(!backend.open_files.read().contains_key(&uri));
++        assert!(
++            !backend.parsed_uris.read().contains(&uri),
++            "cold after discovery before public request"
++        );
++        let sut = LspDispatcher { backend };
++        for version in versions {
++            sut.backend
++                .set_php_version(crate::types::PhpVersion::new(version.0, version.1));
++            for warm in [false, true] {
++                grammar_classmap_log(
++                    case,
++                    json!({"event":"public-classmap-request","target":version,"warm":warm,"sourceUri":uri,"unopened":!sut.backend.open_files.read().contains_key(&uri)}),
++                );
++                grammar_classmap_class(
++                    &sut,
++                    case,
++                    "stdC",
++                    "Phase68\\stdClass",
++                    version.0 >= 8,
++                    "USER_STD_DOC\n\n```php\n<?php\nnamespace Phase68;\nclass stdClass\n```",
++                );
++                grammar_classmap_class(
++                    &sut,
++                    case,
++                    "\\stdC",
++                    "stdClass",
++                    true,
++                    "Created by typecasting to object.\n\n[https://php.net/manual/en/reserved.classes.php](https://php.net/manual/en/reserved.classes.php)\n\n```php\n<?php\nclass stdClass\n```\n\n🟣 `PHP`",
++                );
++            }
++        }
++    }
++}
++#[test]
++fn grammar_opener_public_contract() {
++    let fixtures: Value = serde_json::from_str(include_str!(
++        "../../build_support/grammar-opener-public.json"
++    ))
++    .unwrap();
++    let mut failures = Vec::new();
++    for f in fixtures
++        .as_array()
++        .unwrap()
++        .iter()
++        .filter(|f| f["publicCheck"] == true)
++    {
++        let name = f["name"].as_str().unwrap();
++        let source = f["source"].as_str().unwrap();
++        for (major, minor) in [(5, 6), (8, 3)] {
++            let sut = LspDispatcher::new();
++            sut.backend
++                .set_php_version(crate::types::PhpVersion::new(major, minor));
++            let uri = format!("file:///causal-opener/{name}-{major}-{minor}.php");
++            open(&sut, &uri, source);
++            let errors = sut
++                .backend
++                .file_state(&uri)
++                .map(|s| s.parse_errors.clone())
++                .expect("opened original source");
++            eprintln!(
++                "CAUSAL_PUBLIC {}",
++                json!({"name":name,"source":source,"target":[major,minor],"parseErrors":errors})
++            );
++            if !errors.is_empty() {
++                failures.push(format!(
++                    "{name}/{major}.{minor}: valid PHP has parse errors"
++                ));
++            }
++            for warm in [false, true] {
++                let case = format!("causal-{name}-{major}-{minor}");
++                eprintln!(
++                    "CAUSAL_PUBLIC {}",
++                    json!({"name":name,"target":[major,minor],"warm":warm})
++                );
++                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                    grammar_classmap_global(
++                        &sut,
++                        &case,
++                        "OpenerP",
++                        "OpenerProbe",
++                        true,
++                        "LEXER_G3_DOC",
++                    )
++                }));
++                if result.is_err() {
++                    failures.push(format!(
++                        "{name}/{major}.{minor}/{warm}: public identity/doc/edit"
++                    ));
++                }
++            }
++        }
++    }
++    eprintln!("CAUSAL_PUBLIC {}", json!({"failures":failures}));
++    assert!(
++        failures.is_empty(),
++        "no parser validity or public contract waiver: {failures:?}"
 +    );
 +}
 diff --git a/src/parallel.rs b/src/parallel.rs

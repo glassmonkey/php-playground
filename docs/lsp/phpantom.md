@@ -2,7 +2,7 @@
 
 PHPantom の固定ソースに、対象 PHP 版の補完・組み込み API・引数と、利用者ソースの解析方針を適用します。利用者ソースでは PHP 8 未満の `#[` を行コメントとして扱い、PHP 8 以降では属性として扱います。組み込みスタブは常に modern 文法で読み、API の導入・削除・引数の判定は別に対象版へ合わせます。回復用の合成ソースは明示した親の解析方針を継承します。
 
-解析キャッシュは source-kind と文法方針を区別し、元ソースと arena の寿命を保持します。版変更では索引世代と派生する解決・検索失敗のキャッシュを更新します。この変更は `#[` の字句上の違いを扱うもので、PHP の全構文の版別診断を保証するものではありません。CR・Unicode ラベル・不正 whitespace に関する既知の parser 課題、公開 protocol の残る検証、全 12 版の最終検証は別に必要です。
+解析キャッシュは source-kind と文法方針を区別し、元ソースと arena の寿命を保持します。版変更では索引世代と派生する解決・検索失敗のキャッシュを更新します。この変更は `#[` の字句上の違いを扱うもので、PHP の全構文の版別診断を保証するものではありません。heredoc/nowdoc の3つの opener 判定では、CR・CRLF・LF、非ASCIIの識別子先頭、許される空白（space/tab）を扱います。全CR属性・Unicode補間などの既知の parser 課題、公開 protocol の残る検証、最終入力による全12版の確認は別に必要です。
 
 Browser runtime adapters and version helpers live in `src/lsp/phpantom/`.
 The Docker builder, pinned patches, native probe, and Node validation tools live
@@ -16,13 +16,15 @@ Docker uses the repository root as context with the module-specific
 
 ## 固定した grammar 入力
 
-`src/lsp/wasm/grammar-inputs/` に Mago 1.58.2 の元 crate、二ファイルの patch、型付き後イメージ一覧と検査ツールを置きます。crate の SHA-256 は `d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8`、patch は `5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f` です。展開先はビルドごとの私有 workspace で、共有 registry のソースへ patch を当てません。
+`src/lsp/wasm/grammar-inputs/` に Mago 1.58.2 の元 crate、二ファイルの patch、型付き後イメージ一覧と検査ツールを置きます。crate の SHA-256 は `d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8`、patch は `17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4` です。展開先はビルドごとの私有 workspace で、共有 registry のソースへ patch を当てません。
 
 元の 293 package の版・checksum・source を保持し、Mago だけを検査済みの私有 path へ対応付けます。native probe は既存の probe package 一つを加えた 294 件です。workspace の manifest と lock はビルド時に生成し、製品 repository のルートへ Cargo や展開済みの依存ツリーを追加しません。
 
 固定 archive と検査済みの後イメージから期待集合を作り、Cargo の前後で workspace 全体の path・型・ファイル hash・symlink の参照先を比較します。root の未承認 `build.rs`、Cargo config、追加・欠落・改変を拒否し、期待集合とその SHA は workspace の外で保持します。これは静止したビルド入力の検査で、原子的な実行や一般的な安全性を保証するものではありません。
 
-native の `grammar_` 公開回帰と、`grammar-policy-test.mjs` の版別 WASI 対照を通常のビルドに含めます。WASI 対照は current patch・後イメージ manifest・grammar 入力・artifact hash を照合してから instantiate します。従来の版別 API・編集・PHPDoc の検証も維持します。
+classmap scannerは、除外条件を適用した明示的な単一ファイルrootも解析します。版切替前に開始したscan/parseの公開を止める対照と、未openの生成classmap・同名user/stubのFQN・PHPDoc・初回/resolve編集をnativeで検証します。これはUI Worker交換の検証ではありません。
+
+native の `grammar_` 公開回帰と、`grammar-policy-test.mjs` の版別 WASI 対照を通常のビルドに含めます。WASI 対照は current patch・後イメージ manifest・grammar 入力・artifact hash を照合してから instantiate します。元バイト・token/CST span・literal value・不正openerの拒否は固定34ケースのnative oracleで検査し、WASIでは同じ代表入力の補完・resolveを検査します。補完が以前から正しい対照と、parser診断の改善は別の結果です。従来の版別 API・編集・PHPDoc の検証も維持します。
 
 ## Reproducible candidate build
 

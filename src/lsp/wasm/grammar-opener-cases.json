@@ -1,0 +1,1035 @@
+[
+  {
+    "name": "original-quoted-vt-rejected",
+    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "7d44e14972b5db0c4a276de5aeaaae1fa92028919d3de7643b3716f1eae7d40d",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "lf-bare",
+    "source": "<?php\n$value = <<<END\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      22
+    ],
+    "expectedClose": [
+      24,
+      27
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "cf653bf313045dd5268cfb13c990125a5635c26b3a0f6d21cd7bd84771516e4f",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "lf-single",
+    "source": "<?php\n$value = <<<'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "196b62a3ac93bec707460a772f5fb4a1902ad1cb9345e5946bdf9d743e2a3a9c",
+    "publicCheck": true,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "lf-double",
+    "source": "<?php\n$value = <<<\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "58644c98d2bdce377ad33453c01ceb23277209fad092e5662de757a88d072986",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "crlf-bare",
+    "source": "<?php\r\n$value = <<<END\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      16,
+      24
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "00dc03026b72738241a8d1e3e5b99b3573bd0bfc29a5977095f0bcbd231748be",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "crlf-single",
+    "source": "<?php\r\n$value = <<<'END'\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      16,
+      26
+    ],
+    "expectedClose": [
+      29,
+      32
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "f86be469f50bf802a1d92454a99507e3dcefd5513bd173d4a5665ca3ac4d0cfb",
+    "publicCheck": true,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "crlf-double",
+    "source": "<?php\r\n$value = <<<\"END\"\r\n7\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      16,
+      26
+    ],
+    "expectedClose": [
+      29,
+      32
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "030f291b695891f0de023fd3e3b11d3090255299601c2ebf39960ba44ee749c7",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "cr-bare",
+    "source": "<?php\r$value = <<<END\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      22
+    ],
+    "expectedClose": [
+      24,
+      27
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "9ba01adaf22d0d604c4ebbadb48b99a8468c53da1a7eae8abf6d23d32fb5b581",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "cr-single",
+    "source": "<?php\r$value = <<<'END'\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "050b8b4f4de85dd72e4cbf76d03ddb5ee9df5d4f6c0dfedbfbfce2d1031e820d",
+    "publicCheck": true,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "cr-double",
+    "source": "<?php\r$value = <<<\"END\"\r7\rEND;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "4807a3d54e8345f08aab41063cd992b3a9c1f526f37820c6aaf44eec485662b9",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "unicode-first-bare",
+    "source": "<?php\n$value = <<<猫\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      22
+    ],
+    "expectedClose": [
+      24,
+      27
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "3522d63aae7515613424b4d1e0df536dc608ae81c5e1f8aaa0189a85f4178458",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "unicode-first-single",
+    "source": "<?php\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "cf485c70479378a1e969ba4d79f437ac0f80518186405de9a49c05b7128c72ec",
+    "publicCheck": true,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "unicode-first-double",
+    "source": "<?php\n$value = <<<\"猫\"\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      24
+    ],
+    "expectedClose": [
+      26,
+      29
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "3a203f393a4bc13e608d7267ecda44b21f29bc7e4f53697a49410b2a74813a66",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ascii-unicode-bare",
+    "source": "<?php\n$value = <<<D猫\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "D猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      29
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "a9ab394401500838ab96b483e239d718aeab41878fb28b799c087ae55f18fc04",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ascii-unicode-single",
+    "source": "<?php\n$value = <<<'D猫'\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "D猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      31
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "fba44911343389a7e9385cd10f509795927140201284ad73f7611849ea96c992",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ascii-unicode-double",
+    "source": "<?php\n$value = <<<\"D猫\"\n7\nD猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "D猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      31
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "b073bd2aa2118c96a7ef93eb099326e77c9eaa3c79a6816c5e5edb072bd4d8a8",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "space-bare",
+    "source": "<?php\n$value = <<< END\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      28
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "7d85204716a22dbfe52b174564c83257b710a8548cb8fe4fa508858423406a2c",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "space-single",
+    "source": "<?php\n$value = <<< 'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "db2e9a70fea0659ea85ff2a62d04c7fd66e0a73e159f926602c8deda3ca738c9",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "space-double",
+    "source": "<?php\n$value = <<< \"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "ca8dfc63bed3e5cbdb6229beeed21f847767224212cf9d54a8ecc4b6a84664c4",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "tab-bare",
+    "source": "<?php\n$value = <<<\tEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      28
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "5cdc435a83fab718fd67fc4d393158c350c1a96d2fd89ec678e2420db1304e36",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "tab-single",
+    "source": "<?php\n$value = <<<\t'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "e51b20c6a092c9ade9f71e972aee0a1faae22ee6024c712033fe0adb418b4e22",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "tab-double",
+    "source": "<?php\n$value = <<<\t\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "8dbb2d1ba00cb6b0bb5d54559f4cdee6ea0c9c9e329486d6eeebaf3644b4bf24",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "vt-bare",
+    "source": "<?php\n$value = <<<\u000bEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      28
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "f3198c67f15e375310b6e19eb19adabadb8520583da9a4dac03de8b1a55bb1ae",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "vt-single",
+    "source": "<?php\n$value = <<<\u000b'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "7d44e14972b5db0c4a276de5aeaaae1fa92028919d3de7643b3716f1eae7d40d",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "vt-double",
+    "source": "<?php\n$value = <<<\u000b\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "d9753d18722f4b4bf1b46a53327fbf102e87c677b1cd2e3a2401a47b105f7964",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ff-bare",
+    "source": "<?php\n$value = <<<\fEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      28
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "a00733f021c5db0b2ead0534b831843eeeb33f500f59664ce3d8bc3cc03caef7",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ff-single",
+    "source": "<?php\n$value = <<<\f'END'\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "d49b7e9936c0a56bf7d40bb2267da04246eaeff553ab7a339e72d8202e80dfc9",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "ff-double",
+    "source": "<?php\n$value = <<<\f\"END\"\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "double",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "9e6368cd41f7ecd13be54fe72d0c1c8b08bd59acfbd4df4fb5b643a09ca9d4c0",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "newline-before-bare-label",
+    "source": "<?php\n$value = <<<\nEND\n7\nEND;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      28
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "4a0e712cf3e83f9e1bc6ea173d53d1391a65db7e2e9af9984f1e9e6a1c6f42e6",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "binary-prefix-cr-unicode",
+    "source": "<?php\r$value = B<<<'猫'\r7\r猫;\recho $value;\r/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      15,
+      25
+    ],
+    "expectedClose": [
+      27,
+      30
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "b5b525b4e88fd615b22f5c1f0d61cf4e5efddfc6d246936b2751656265fab358",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "mixed-body-raw-nowdoc",
+    "source": "<?php\r\n$value = <<<'END'\r\na\r猫\n$literal\\tail\r\nEND;\r\necho $value;\r\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "END",
+    "expectedValueBytes": [
+      97,
+      13,
+      231,
+      140,
+      171,
+      10,
+      36,
+      108,
+      105,
+      116,
+      101,
+      114,
+      97,
+      108,
+      92,
+      116,
+      97,
+      105,
+      108
+    ],
+    "expectedOpen": [
+      16,
+      26
+    ],
+    "expectedClose": [
+      47,
+      50
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "a\r猫\n$literal\\tail",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "c9eb930ce1f94df3ae3636291aed3512fd0c0bb0d21b0d569b96049970e7b8ec",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "digit-label-invalid",
+    "source": "<?php\n$value = <<<9END\n7\n9END;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": false,
+    "documentExpected": false,
+    "label": "9END",
+    "expectedValueBytes": null,
+    "expectedOpen": [
+      15,
+      23
+    ],
+    "expectedClose": [
+      25,
+      29
+    ],
+    "shortTags": true,
+    "kind": "bare",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "247e40660ed87e3bf606181cb94dc60e9bedbc88b5424e25167f353d4e539efd",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "short-enabled",
+    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": true,
+    "label": "猫",
+    "expectedValueBytes": [
+      55
+    ],
+    "expectedOpen": [
+      12,
+      21
+    ],
+    "expectedClose": [
+      23,
+      26
+    ],
+    "shortTags": true,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 1
+    },
+    "coreSourceSHA": "4140deaeddbda15e4899f0ade32526ae25edde650603dd082d5549bd41fb8a1a",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  },
+  {
+    "name": "short-disabled",
+    "source": "<?\n$value = <<<'猫'\n7\n猫;\necho $value;\n/** LEXER_G3_DOC */\nclass OpenerProbe {}\n",
+    "validPHP": true,
+    "documentExpected": false,
+    "label": "猫",
+    "expectedValueBytes": [
+      60,
+      63,
+      10,
+      36,
+      118,
+      97,
+      108,
+      117,
+      101,
+      32,
+      61,
+      32,
+      60,
+      60,
+      60,
+      39,
+      231,
+      140,
+      171,
+      39,
+      10,
+      55,
+      10,
+      231,
+      140,
+      171,
+      59,
+      10,
+      101,
+      99,
+      104,
+      111,
+      32,
+      36,
+      118,
+      97,
+      108,
+      117,
+      101,
+      59,
+      10,
+      47,
+      42,
+      42,
+      32,
+      76,
+      69,
+      88,
+      69,
+      82,
+      95,
+      71,
+      51,
+      95,
+      68,
+      79,
+      67,
+      32,
+      42,
+      47,
+      10,
+      99,
+      108,
+      97,
+      115,
+      115,
+      32,
+      79,
+      112,
+      101,
+      110,
+      101,
+      114,
+      80,
+      114,
+      111,
+      98,
+      101,
+      32,
+      123,
+      125,
+      10
+    ],
+    "expectedOpen": [
+      12,
+      21
+    ],
+    "expectedClose": [
+      23,
+      26
+    ],
+    "shortTags": false,
+    "kind": "single",
+    "literalRaw": "7",
+    "oracleConfig": {
+      "short_open_tag": 0
+    },
+    "coreSourceSHA": "4140deaeddbda15e4899f0ade32526ae25edde650603dd082d5549bd41fb8a1a",
+    "publicCheck": false,
+    "publicExpectedConsumer": "<?php\necho (new OpenerProbe()) instanceof OpenerProbe ? 7 : 99;\n",
+    "expectedPHPErrorLine": 2
+  }
+]

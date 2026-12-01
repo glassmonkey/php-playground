@@ -377,7 +377,7 @@
   },
   "src/lexer/mod.rs": {
     "type": "file",
-    "sha256": "38bd7182280a0f325892ab93151e1ad57078ec628634ed95b04b8ab432064674"
+    "sha256": "56e8078ab63ff0825ade36bc0bfcc2eeaaaad4872e78866cf3186cd5de07272e"
   },
   "src/lib.rs": {
     "type": "file",

@@ -1,10 +1,22 @@
 {
-  "completePatchSha256": "5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56",
-  "fileCount": 134,
+  "completePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+  "fileCount": 139,
   "files": [
     {
       "path": "build.rs",
       "sha256": "7753954e6a13a16ca046859f432e9ce077d25379f47854fe687469ee131a27ed"
+    },
+    {
+      "path": "build_support/grammar-opener-cases.json",
+      "sha256": "e67e5d24b87ca728c62a445f97cb527e89cbd6eb4867f44b1fe11b8617bc2e15"
+    },
+    {
+      "path": "build_support/grammar-opener-probe.rs",
+      "sha256": "5b4de6621e3c5a1b48484871daa373c1387bda6065dcb2ba476700b69108969d"
+    },
+    {
+      "path": "build_support/grammar-opener-public.json",
+      "sha256": "815f25e7363df4d42f0a773082b8ec4137a88b94f427c57a5dae1ab60fe56b50"
     },
     {
       "path": "build_support/stub_availability.rs",
@@ -41,6 +53,14 @@
     {
       "path": "src/classmap_scanner/vendor.rs",
       "sha256": "426d63dc74e7068fe6f482e94f15ea0924530ab5b2b63cbae0c5cbde47278999"
+    },
+    {
+      "path": "src/classmap_scanner/walk.rs",
+      "sha256": "08d56368ac39b397ef2e43f6803e00f0d9e3cc43523969054625e0e333eff421"
+    },
+    {
+      "path": "src/classmap_scanner/walk_tests.rs",
+      "sha256": "04b1d0e8f6be1d28d9730d7dbb2338db03486389729680b9aed5423374eaff22"
     },
     {
       "path": "src/code_actions/change_visibility.rs",
@@ -292,7 +312,7 @@
     },
     {
       "path": "src/lsp_dispatch/grammar_policy_tests.rs",
-      "sha256": "55d23194ca6625d62376c6590f654f43fa953688cd21817462ecde046fe048b3"
+      "sha256": "f0756e2f32d1ec8f3fdaed40d4cbaed8a39142b94c4ac08c8ecb6f6ec32f1c2e"
     },
     {
       "path": "src/parallel.rs",

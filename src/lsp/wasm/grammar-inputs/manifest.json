@@ -2,16 +2,16 @@
   "schemaVersion": 2,
   "version": "1.58.2",
   "archiveSHA": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
-  "patchSHA": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
-  "expectedSetSHA": "aec63141b2ffcf47ececd56a5ac3ae82cef0cf5a8fc6bf4354fb17637a65133b",
-  "runtimePatchSHA": "5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56",
-  "runtimeFileManifestSHA": "80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced",
+  "patchSHA": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
+  "expectedSetSHA": "05d395c6f2b729171b7a0fbb7bdef36e9ac1f9b5f1605f70a281add748ddbb1a",
+  "runtimePatchSHA": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+  "runtimeFileManifestSHA": "9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135",
   "files": {
-    "attributes.patch": "5698c142eee720d3ac253c54b790be980d22f0835655faab122eaf0459cd729f",
+    "attributes.patch": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
     "mago-syntax-1.58.2.crate": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
-    "mago.expected.json": "aec63141b2ffcf47ececd56a5ac3ae82cef0cf5a8fc6bf4354fb17637a65133b",
+    "mago.expected.json": "05d395c6f2b729171b7a0fbb7bdef36e9ac1f9b5f1605f70a281add748ddbb1a",
     "native-probe.expected.json": "19f5ac3eecbe181553e65eecac559be9785c99f31a45ee9a6c7e9ec2e5abdcae",
     "workspace.py": "ea5a898f645be1be98583fd41783e5418f3ef5cec7eca89070e253572a2f4dc4"
   },
-  "scope": "Fixed two-file lexer setting patch in a private build workspace; no registry/cache rewrite, version upgrade, or product root Cargo."
+  "scope": "Fixed Mago 1.58.2 archive with attribute grammar setting and three document-string opener matchers in a private build workspace; no registry/cache rewrite or dependency upgrade."
 }

@@ -11,7 +11,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const provenancePath=path.resolve(process.argv[2]);
 const provenance=JSON.parse(await readFile(provenancePath));
 const grammarBytes=await readFile(path.join(root,'grammar-inputs/manifest.json'));
-assert.equal(sha(grammarBytes),'6511eb143ea26fe64a908193418b62aabbe2375a0ac32f5b3e561462460092d2');
+assert.equal(sha(grammarBytes),'41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d');
 const grammar=JSON.parse(grammarBytes);
 assert.equal(provenance.phase,'B');
 assert.equal(sha(await readFile(path.join(root,'patches/phase-b-versioned-target.patch'))),grammar.runtimePatchSHA);
@@ -59,6 +59,25 @@ try{
  {const send=await client(),uri='file:///grammar-wasi-ontype.php',source='<?php\n#[A("?>")] class C{}\n/**\n\nfunction greet($name) { return $name; }\necho greet(7);\n';await open(send,uri,source);const comment='/**\n * @param mixed $name\n *\n * @return mixed\n */';const edits=[{range:{start:{line:2,character:0},end:{line:4,character:0}},newText:comment+'\n'}];for(const warm of [false,true]){const response=await send('textDocument/onTypeFormatting',{textDocument:{uri},position:{line:3,character:0},ch:'\n',options:{tabSize:4,insertSpaces:true}});const expectedDocument=modern?'<?php\n#[A("?>")] class C{}\n'+comment+'\nfunction greet($name) { return $name; }\necho greet(7);\n':source;const document=validateOnTypeFormattingEdits(source,response.result,modern?edits:null,expectedDocument);accepted.push({family:'onType',warm,source,document});onTypeResponses++;}}
 
  if(!modern){const send=await client(),uri='file:///grammar-wasi-legacy-comment.php';const source='<?php\nclass LegacyCommentOnlyProbe {}\n#[A] echo (new Leg) instanceof LegacyCommentOnlyProbe ? 7 : 99;\n';await open(send,uri,source);for(const warm of [false,true]){const {response}=await selected(send,uri,source,{line:2,character:18},'LegacyCommentOnlyProbe');validateOutsidePhpCompletion(response);accepted.push({family:'legacy-comment',warm,source,document:source});}}
+ // Lexer fix and public completion contracts are distinct: these check actual WASM payloads,
+ // while the native token/CST oracle checks original-byte spans and decoded values.
+ const openerCases=JSON.parse(await readFile(path.join(root,'grammar-opener-cases.json'),'utf8'));
+ assert.equal(openerCases.length,34);
+ for(const fixture of openerCases.filter(f=>f.publicCheck)){
+  const send=await client(),declarationURI=`file:///grammar-opener-${fixture.name}.php`;
+  await open(send,declarationURI,fixture.source);
+  const uri=`file:///grammar-opener-${fixture.name}-consumer.php`,source='<?php\necho (new OpenerP) instanceof OpenerProbe ? 7 : 99;\n';
+  await open(send,uri,source);
+  for(const warm of [false,true]){
+   const {item}=await selected(send,uri,source,{line:1,character:17},'OpenerProbe');assert.ok(item);
+   const resolved=(await send('completionItem/resolve',item)).result;
+   const text='OpenerProbe()$0';
+   const expected={label:'OpenerProbe',kind:7,detail:'OpenerProbe',filterText:'OpenerProbe',data:{c:'',m:'OpenerProbe',k:'class',u:uri},insertText:text,insertTextFormat:2,textEdit:{range:{start:{line:1,character:10},end:{line:1,character:17}},newText:text},document:fixture.publicExpectedConsumer};
+   const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+   assert.deepEqual(resolved.documentation,{kind:'markdown',value:'LEXER_G3_DOC\n\n```php\n<?php\nclass OpenerProbe\n```'});
+   completionPayloads+=2;accepted.push({family:'opener',name:fixture.name,warm,source,...documents});
+  }
+ }
  await writeFile(path.join(path.dirname(provenancePath),'focused-accepted.json'),JSON.stringify(accepted,null,2)+'\n');
  await writeFile(path.join(path.dirname(provenancePath),'focused-summary.json'),JSON.stringify({target,calls,checkedCompletionPayloads:completionPayloads,onTypeResponses,artifactSHA:sha(binary),provenanceSHA:sha(await readFile(provenancePath)),harnessSHA:sha(await readFile(fileURLToPath(import.meta.url))),inputSHA:sha(inputBytes),passed:true,scope:'L01/L02 and bounded L06 original authored controls; legacy-comment negative included; no autoload/full lifecycle/UI/all12 claim'},null,2)+'\n');console.log(JSON.stringify({target,calls,completionPayloads,onTypeResponses,passed:true}));
 }catch(error){await writeFile(path.join(path.dirname(provenancePath),'focused-failure.json'),JSON.stringify({target,calls,completionPayloads,onTypeResponses,error:String(error),stack:error.stack,artifactSHA:sha(binary)},null,2)+'\n');throw error;}

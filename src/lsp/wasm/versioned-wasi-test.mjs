@@ -18,10 +18,10 @@ const reviewedDiff = manifest.source?.reviewedPhaseBDiffSha256
 assert.equal(reviewedDiff,
 	'e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d');
 assert.equal(manifest.source?.appliedPhaseBPatchSha256,
-    '5bc2397962ba11ceb1bee55b189873417b805e618be51c1240ada477ed96fa56',
+    '5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89',
     'current applied PHPantom patch is required before WASM instantiation');
 assert.equal(manifest.source?.appliedFileManifestSha256,
-    '80324a6dc0bf7741569f5427cad133ce9d6fc46038ddb169abce01d90c752ced',
+    '9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135',
     'current applied file manifest is required before WASM instantiation');
 assert.equal(manifest.stubs?.commit, '2049ca3cfa1feabf52db074108fe776a5713cf02');
 if (manifest.stubs?.resolvedCommitMarker) {
