@@ -24,7 +24,7 @@ Docker uses the repository root as context with the module-specific
 
 classmap scannerは、除外条件を適用した明示的な単一ファイルrootも解析します。版切替前に開始したscan/parseの公開を止める対照と、未openの生成classmap・同名user/stubのFQN・PHPDoc・初回/resolve編集をnativeで検証します。これはUI Worker交換の検証ではありません。
 
-native の `grammar_` 公開回帰と、`grammar-policy-test.mjs` の版別 WASI 対照を通常のビルドに含めます。WASI 対照は current patch・後イメージ manifest・grammar 入力・artifact hash を照合してから instantiate します。元バイト・token/CST span・literal value・不正openerの拒否は固定34ケースのnative oracleで検査し、WASIでは同じ代表入力の補完・resolveを検査します。補完が以前から正しい対照と、parser診断の改善は別の結果です。従来の版別 API・編集・PHPDoc の検証も維持します。
+native の `grammar_` 公開回帰と、`grammar-policy-test.mjs` の版別 WASI 対照を通常のビルドに含めます。WASI 対照は current patch・後イメージ manifest・grammar 入力・artifact hash を照合してから instantiate します。元バイト・token/CST span・literal value・不正openerの拒否は固定34ケースのnative oracleで検査し、WASIでは同じ代表入力の補完・resolveを検査します。native oracleのlink先は、grammarテストを実行した1回のCargo JSONからpackage・target・profile・features・出力を照合して固定します。別consumerのrlibが同じtargetに残るため、ディレクトリ内の個数や先頭ファイルは選択根拠にしません。異なる候補が同じ呼出しに含まれる場合や、結合後のバイトが変わる場合は失敗させます。補完が以前から正しい対照と、parser診断の改善は別の結果です。従来の版別 API・編集・PHPDoc の検証も維持します。
 
 ## Reproducible candidate build
 

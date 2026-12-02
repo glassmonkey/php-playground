@@ -160,10 +160,12 @@ if [[ "$build_mode" == native-test ]]; then
 		exit 1
 	fi
 
+	python3 -B /opt/phpantom/test-opener-artifacts.py > /output/opener-artifact-counterexamples.log 2>&1
+
 	behavior_log='/output/native-versioned-embedded.log'
 	behavior_started="$SECONDS"
 	set +e
-	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
 		--manifest-path "$native_probe/Cargo.toml" \
 		--test native_versioned_embedded -- --show-output >"$behavior_log" 2>&1
 	behavior_exit=$?
@@ -192,12 +194,12 @@ PYRESULT
 		--manifest-path "$native_probe/Cargo.toml" \
 		--test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits --test native_attribute_docs --test native_attribute_opaque_docs --test native_document_string_completion --test native_variable_alias --test native_boundary_interpolation --test native_completion_edits --test native_coordinates --test native_constant_binding --test native_position_consumers --test native_array_closer --test native_multiline_key --test native_unquoted_key --test native_html_boundary --test native_on_type_formatting -- --show-output >"$quality_log" 2>&1
 	protocol_log='/output/native-on-type-protocol.log'
-	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
 		--manifest-path "$source_root/Cargo.toml" --lib lsp_dispatch::on_type_contract_tests \
 		-- --show-output >"$protocol_log" 2>&1
 
 	grammar_log='/output/native-grammar-policy.log'
-	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
 		--manifest-path "$source_root/Cargo.toml" --lib grammar_ \
 		-- --show-output >"$grammar_log" 2>&1
 
@@ -212,20 +214,16 @@ PYRESULT
 		fi
 	done
 
-	# Bind the lexer/CST oracle to this build's artifacts, not a pre-existing executable.
-	opener_args=()
-	for dependency in mago_syntax mago_syntax_core mago_database mago_allocator mago_span serde_json; do
-		mapfile -t libraries < <(find "$CARGO_TARGET_DIR/debug/deps" -maxdepth 1 -name "lib${dependency}-*.rlib" -print)
-		if [[ "${#libraries[@]}" -ne 1 ]]; then
-			printf 'Expected exactly one %s artifact for opener oracle; got %s\n' "$dependency" "${#libraries[@]}" >&2
-			exit 1
-		fi
-		opener_args+=(--extern "$dependency=${libraries[0]}")
-	done
+	# Cargo reports the dependency instance used by this grammar-test consumer.
+	python3 -B /opt/phpantom/opener-artifacts.py --log "$grammar_log" \
+		--workspace /source --target "$CARGO_TARGET_DIR" --cargo-home "$CARGO_HOME" \
+		--output /output/opener-artifact-binding.json --args-file /output/opener-args.bin
+	mapfile -d '' -t opener_args < /output/opener-args.bin
 	rustc --edition=2024 -D warnings "$source_root/build_support/grammar-opener-probe.rs" \
 		-L "dependency=$CARGO_TARGET_DIR/debug/deps" "${opener_args[@]}" -o "$attempt_root/grammar-opener-probe"
 	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-cases.json" > /output/grammar-opener-cases.json
 	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-public.json" > /output/grammar-opener-public.json
+	python3 -B /opt/phpantom/opener-artifacts.py --verify /output/opener-artifact-binding.json
 
 	rustc --edition=2024 --test "$source_root/build_support/stub_availability.rs" \
 		-o "$attempt_root/stub-availability-tests"
