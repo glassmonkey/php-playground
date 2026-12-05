@@ -79,7 +79,7 @@
     "@vitejs/plugin-react": "5.2.0",
     "@vitest/web-worker": "4.1.12",
     "esbuild": "0.28.1",
-    "eslint": "8.57.0",
+    "eslint": "10.16.0",
     "eslint-plugin-react": "7.37.5",
     "jsdom": "^25.0.1",
     "node-fetch": "3.3.2",
