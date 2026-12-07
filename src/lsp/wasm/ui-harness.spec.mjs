@@ -404,6 +404,9 @@ describe('UI runner public contracts', () => {
 		const repo = join(directory, 'repo');
 		const paths = [
 			'src/lsp/client.ts',
+			'src/lsp/on-type-formatting.ts',
+			'src/lsp/__test__/client-ontype.spec.ts',
+			'src/lsp/wasm/on-type-routing-ui-test.mjs',
 			'src/editor.tsx',
 			'src/lsp/natural-middle-completion.ts',
 			'src/lsp/editor-context.ts',

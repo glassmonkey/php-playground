@@ -1,5 +1,6 @@
 import type * as Monaco from 'monaco-editor';
 import type { Version } from '../php-wasm/php';
+import { registerOnTypeFormatting } from './on-type-formatting';
 
 type RpcMessage = {
 	jsonrpc: '2.0';
@@ -259,62 +260,50 @@ export class LspClient {
 
 		this.keepDisposable(model.onWillDispose(() => this.dispose()));
 		this.keepDisposable(
-			monaco.languages.registerOnTypeFormattingEditProvider(
-				{
-					language: 'php',
-					scheme: model.uri.scheme,
-					pattern: model.uri.path,
-				},
-				{
-					autoFormatTriggerCharacters: ['\n'],
-					provideOnTypeFormattingEdits: async (
-						requestedModel,
-						position,
-						ch,
-						options,
-						token
-					) => {
+			registerOnTypeFormatting(
+				monaco,
+				model,
+				async (requestedModel, position, ch, options, token) => {
+					if (
+						ch !== '\n' ||
+						token.isCancellationRequested ||
+						!isCurrent(requestedModel)
+					)
+						return [];
+					const version = requestedModel.getVersionId();
+					try {
+						const result = await raceCancellation(
+							this.request<Array<{
+								range: LspRange;
+								newText: string;
+							}> | null>('textDocument/onTypeFormatting', {
+								textDocument: { uri: this.uri },
+								position: {
+									line: position.lineNumber - 1,
+									character: position.column - 1,
+								},
+								ch,
+								options: {
+									tabSize: options.tabSize,
+									insertSpaces: options.insertSpaces,
+								},
+							}),
+							token
+						);
 						if (
-							ch !== '\n' ||
+							!isCurrent(requestedModel) ||
 							token.isCancellationRequested ||
-							!isCurrent(requestedModel)
+							requestedModel.getVersionId() !== version ||
+							!Array.isArray(result)
 						)
 							return [];
-						const version = requestedModel.getVersionId();
-						try {
-							const result = await raceCancellation(
-								this.request<Array<{
-									range: LspRange;
-									newText: string;
-								}> | null>('textDocument/onTypeFormatting', {
-									textDocument: { uri: this.uri },
-									position: {
-										line: position.lineNumber - 1,
-										character: position.column - 1,
-									},
-									ch,
-									options: {
-										tabSize: options.tabSize,
-										insertSpaces: options.insertSpaces,
-									},
-								}),
-								token
-							);
-							if (
-								!isCurrent(requestedModel) ||
-								token.isCancellationRequested ||
-								requestedModel.getVersionId() !== version ||
-								!Array.isArray(result)
-							)
-								return [];
-							return result.map((edit) => ({
-								range: lspRangeToMonaco(edit.range),
-								text: edit.newText,
-							}));
-						} catch {
-							return [];
-						}
-					},
+						return result.map((edit) => ({
+							range: lspRangeToMonaco(edit.range),
+							text: edit.newText,
+						}));
+					} catch {
+						return [];
+					}
 				}
 			)
 		);

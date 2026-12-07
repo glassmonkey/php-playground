@@ -169,3 +169,11 @@ getDomNodeが公開でも、selectorやwidget状態自体がtypedなMonaco公開
 CDN Monaco 0.55.1では、自然に`/**`を入力してEnterを押しただけでは閉じる`*/`は挿入されない。実際の改行後の本文と位置をnative側の契約検証に使う。fake Workerを使う公開providerテストは接続と編集変換の検証であり、WASIでのPHPDoc生成の証明ではない。runtimeのdispatch・capabilityと新しい資産のexact gateを受領するまで、実生成と文字列・コメント・heredoc・nowdoc・HTML内の非生成は未検証として扱う。既存の明示的なcompletionによる生成とも区別する。
 
 unit testの探索では`build/`以下の証拠用コピーを除外する。コピーの実行で増えたファイル数や件数をcoverageと数えず、trackedのテスト一覧と実行結果を照合する。
+
+### Enter 補完と複数モデルの URI
+
+同じ scheme と path でも authority、query、fragment が異なるモデルは別の文書です。Enter 補完は同じ scheme/path の provider 登録を集約し、モデル実体と完全 URI に対応する接続へ振り分けます。再接続後に古い接続を破棄しても、新しい接続の登録は削除しません。再接続前の応答は適用しません。path に含まれる glob 記号はリテラルとして登録します。
+
+Monaco 0.55.1 の公開 selector には authority、query、fragment の条件がありません。同じ scheme/path に未所有のモデルがある場合、この provider は編集を返しません。Monaco が選択済みの provider から任意の他社 provider へ処理を引き継ぐ公開 API はないため、その組み合わせの共存は保証していません。この制約は WASM の生成機能の検証とは別に扱います。
+
+`src/lsp/wasm/on-type-routing-ui-test.mjs` は実際の CDN Monaco 0.55.1 で自然 Enter と URI 別の要求経路を確認する補助ランナーです。LSP サーバーは明示的な fixture なので、PHPDoc 生成の WASM 検証の代わりにはなりません。`PLAYWRIGHT_BASE_URL` に保持中の専用 preview、`PHPANTOM_ROUTING_OUT` に新しい証拠ディレクトリを指定して実行します。`ac=0` のページに公開 API で検証用のモデルと接続を作り、12 版の WASM は読みません。

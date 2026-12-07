@@ -63,7 +63,8 @@ function fixture(
 	configuration: { capability: unknown } = {
 		capability: { firstTriggerCharacter: '\n' },
 	},
-	path = '/active.php'
+	path = '/active.php',
+	identity = { authority: 'model', query: '', fragment: '' }
 ) {
 	let text =
 		'<?php\n/* 🐈 */\n/**\n\nfunction greet($name): string { return $name; }\n';
@@ -76,7 +77,8 @@ function fixture(
 		uri: {
 			scheme: 'inmemory',
 			path,
-			toString: () => `inmemory://model${path}`,
+			toString: () =>
+				`inmemory://${identity.authority}${path}${identity.query ? '?' + identity.query : ''}${identity.fragment ? '#' + identity.fragment : ''}`,
 		},
 		getValue: () => text,
 		getVersionId: () => version,
@@ -568,6 +570,180 @@ describe('public on-type formatting provider', () => {
 				},
 			},
 		]);
+	});
+
+	it.each([
+		{ authority: 'other', query: '', fragment: '' },
+		{ authority: 'model', query: 'revision=2', fragment: '' },
+		{ authority: 'model', query: '', fragment: 'second' },
+	])(
+		'routes same-path models by full identity $authority/$query/$fragment',
+		async (identity) => {
+			const first = fixture();
+			const second = fixture(undefined, '/active.php', identity);
+			const a = await LspClient.connect(first.options);
+			const b = await LspClient.connect({
+				...second.options,
+				monaco: first.monaco,
+			});
+			// Monaco selects one matching provider. Both models have the same selector score.
+			const provider = first.registrations
+				.filter((r) => r.kind === 'onType' && !r.disposed)
+				.at(-1)!
+				.provider as Monaco.languages.OnTypeFormattingEditProvider;
+			await provider.provideOnTypeFormattingEdits(
+				first.model,
+				position,
+				'\n',
+				formatOptions,
+				cancellation().token
+			);
+			await provider.provideOnTypeFormattingEdits(
+				second.model,
+				position,
+				'\n',
+				formatOptions,
+				cancellation().token
+			);
+			const got = [first.worker, second.worker].map((worker) =>
+				worker.sent
+					.filter((m) => m.method === 'textDocument/onTypeFormatting')
+					.map((m) => m.params)
+			);
+			a.dispose();
+			b.dispose();
+			expect(got).toEqual(
+				[first.model, second.model].map((model) => [
+					{
+						textDocument: { uri: model.uri.toString() },
+						position: { line: 3, character: 0 },
+						ch: '\n',
+						options: formatOptions,
+					},
+				])
+			);
+		}
+	);
+
+	it('retains the remaining model route when one owner is disposed', async () => {
+		const first = fixture();
+		const second = fixture(undefined, '/active.php', {
+			authority: 'other',
+			query: '',
+			fragment: '',
+		});
+		const a = await LspClient.connect(first.options);
+		const b = await LspClient.connect({
+			...second.options,
+			monaco: first.monaco,
+		});
+		a.dispose();
+		const active = first.registrations.filter(
+			(r) => r.kind === 'onType' && !r.disposed
+		);
+		const provider = active[0]
+			?.provider as Monaco.languages.OnTypeFormattingEditProvider;
+		await provider?.provideOnTypeFormattingEdits(
+			second.model,
+			position,
+			'\n',
+			formatOptions,
+			cancellation().token
+		);
+		const got = {
+			active: active.length,
+			requests: second.worker.sent.filter(
+				(m) => m.method === 'textDocument/onTypeFormatting'
+			).length,
+		};
+		b.dispose();
+		expect({
+			...got,
+			activeAfterLastDispose: first.registrations.filter(
+				(r) => r.kind === 'onType' && !r.disposed
+			).length,
+		}).toEqual({ active: 1, requests: 1, activeAfterLastDispose: 0 });
+	});
+
+	it('rejects a late result after reconnect and does not let the old owner remove the new route', async () => {
+		const first = fixture();
+		first.worker.deferFormatting = true;
+		const a = await LspClient.connect(first.options);
+		const provider = first.provider()!;
+		const pending = provider.provideOnTypeFormattingEdits(
+			first.model,
+			position,
+			'\n',
+			formatOptions,
+			cancellation().token
+		);
+		const request = first.worker.sent.find(
+			(m) => m.method === 'textDocument/onTypeFormatting'
+		)!;
+		const next = fixture();
+		const b = await LspClient.connect({
+			...next.options,
+			model: first.model,
+			monaco: first.monaco,
+		});
+		first.worker.reply({ jsonrpc: '2.0', id: request.id, result: edits });
+		const stale = await pending;
+		a.dispose();
+		const active = first.registrations.filter(
+			(r) => r.kind === 'onType' && !r.disposed
+		);
+		await (
+			active[0].provider as Monaco.languages.OnTypeFormattingEditProvider
+		).provideOnTypeFormattingEdits(
+			first.model,
+			position,
+			'\n',
+			formatOptions,
+			cancellation().token
+		);
+		const got = {
+			stale,
+			active: active.length,
+			requests: next.worker.sent.filter(
+				(m) => m.method === 'textDocument/onTypeFormatting'
+			).length,
+		};
+		b.dispose();
+		expect(got).toEqual({ stale: [], active: 1, requests: 1 });
+	});
+
+	it('does not route an unowned model with an identical URI', async () => {
+		const owned = fixture();
+		const other = fixture();
+		const client = await LspClient.connect(owned.options);
+		const result = await owned
+			.provider()!
+			.provideOnTypeFormattingEdits(
+				other.model,
+				position,
+				'\n',
+				formatOptions,
+				cancellation().token
+			);
+		const requests = owned.worker.sent.filter(
+			(m) => m.method === 'textDocument/onTypeFormatting'
+		).length;
+		client.dispose();
+		expect({ result, requests }).toEqual({ result: [], requests: 0 });
+	});
+
+	it('uses a literal glob for model paths containing selector metacharacters', async () => {
+		const sut = fixture(undefined, '/draft[1]*{a,b}?.php');
+		const client = await LspClient.connect(sut.options);
+		const selector = sut.registrations.find(
+			(r) => r.kind === 'onType'
+		)!.selector;
+		client.dispose();
+		expect(selector).toEqual({
+			language: 'php',
+			scheme: 'inmemory',
+			pattern: '/draft[[]1[]][*][{]a,b[}][?].php',
+		});
 	});
 
 	it('disposes an on-type registration returned after synchronous abort', async () => {
