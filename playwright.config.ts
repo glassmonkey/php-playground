@@ -43,7 +43,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'http://127.0.0.1:8888',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:8888',
 
     /* Preserve each failed attempt, including the first; retry success does not erase it. */
     trace: 'retain-on-failure',
@@ -78,7 +78,7 @@ export default defineConfig({
     // },
 
   /* Serve the app and source-only runtime harness through the same Vite server. */
-  webServer: {
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: 'npm run dev -- --config e2e/vite.config.mjs --host 127.0.0.1 --port 8888 --strictPort',
     url: 'http://127.0.0.1:8888',
     reuseExistingServer: false,

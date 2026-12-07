@@ -2,7 +2,14 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, writeFile, chmod } from 'node:fs/promises';
+import {
+	mkdir,
+	readFile,
+	readdir,
+	writeFile,
+	chmod,
+	stat,
+} from 'node:fs/promises';
 import { resolve, relative, join } from 'node:path';
 import process from 'node:process';
 import {
@@ -19,7 +26,7 @@ const directory = resolve(
 );
 const build = resolve(root, process.env.PHPANTOM_RELEASE_BUILD ?? 'public');
 const phase = process.env.PHPANTOM_RELEASE_PHASE ?? 'all';
-if (!['all', 'matrix', 'review', 'semantics', 'tail'].includes(phase))
+if (!['all', 'matrix', 'review', 'semantics', 'tail', 'enter'].includes(phase))
 	throw new Error('Unknown release phase');
 const fetchBudgetMs = Math.min(
 	10_000,
@@ -52,6 +59,8 @@ const sources = [
 	'src/lsp/on-type-formatting.ts',
 	'src/lsp/__test__/client-ontype.spec.ts',
 	'src/lsp/wasm/on-type-routing-ui-test.mjs',
+	'src/lsp/wasm/on-type-wasi-ui-test.mjs',
+	'src/lsp/wasm/version-cycle-ui-test.mjs',
 	'src/editor.tsx',
 	'src/lsp/natural-middle-completion.ts',
 	'src/lsp/editor-context.ts',
@@ -274,6 +283,33 @@ try {
 			{ PHPANTOM_REVIEW_CASE: 'all' },
 			54
 		);
+	if (phase === 'all' || phase === 'enter') {
+		await run(
+			'enter',
+			['src/lsp/wasm/on-type-wasi-ui-test.mjs'],
+			{
+				PHPANTOM_ONTYPE_VERSIONS: '5.6,8.5',
+				PHPANTOM_ONTYPE_WASI_OUT: join(directory, 'enter-details'),
+			},
+			12
+		);
+		await run(
+			'routing',
+			['src/lsp/wasm/on-type-routing-ui-test.mjs'],
+			{
+				PHPANTOM_ROUTING_BASELINE: '0',
+				PHPANTOM_ROUTING_OUT: join(directory, 'routing-details'),
+			},
+			4
+		);
+		await run(
+			'cycle',
+			['src/lsp/wasm/version-cycle-ui-test.mjs'],
+			{ PHPANTOM_CYCLE_OUT: join(directory, 'cycle-details') },
+			3
+		);
+	}
+
 	if (phase === 'semantics')
 		await run(
 			'semantics',
@@ -374,6 +410,7 @@ try {
 		passed,
 	});
 	for (const entry of await readdir(directory))
-		await chmod(join(directory, entry), 0o444);
+		if ((await stat(join(directory, entry))).isFile())
+			await chmod(join(directory, entry), 0o444);
 	process.exitCode = exitCode;
 }

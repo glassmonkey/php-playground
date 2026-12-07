@@ -158,7 +158,7 @@ attribute は PHP8以降だけコードとして扱い、以前の `#` は行末
 getDomNodeが公開でも、selectorやwidget状態自体がtypedなMonaco公開契約とは扱わない。key event前とedit後に確認し、既に開いた候補の選択・resolveを再開始しない。
 完全な候補集合はMonacoが再filterして使えるため、文字入力ごとに新しいRPCが必ず必要とはしない。公開eventと実CDNの選択FQN・確定全文・PHP bindingで重複要求と選択保持を検証する。
 
-54件のreviewには属性付きclassのPHPDoc markerを含む必須2件がある。現be1 batchでのmarker欠落は別のruntime回帰として未達であり、追加の字句・range診断の成功でその契約を成功扱いにしない。修正済みruntimeと資産は別のexact gateで取り込む。
+54件のreviewには属性付きclassのPHPDoc markerを含む必須2件がある。旧be1 batchのmarker欠落を履歴として保持し、追加の字句・range診断だけでは成功扱いにしない。phase71ではmasterに統合済みのc2e596fと、正式受領した全12版の同一入力からの成果物を採用し、全文と実行を含む元の契約を再検証する。
 
 ## EnterによるPHPDoc生成の接続
 
@@ -166,7 +166,7 @@ getDomNodeが公開でも、selectorやwidget状態自体がtypedなMonaco公開
 
 要求には最新のモデル本文を通知した後のUTF16位置、URI、改行文字、Monacoから渡される`tabSize`と`insertSpaces`を含める。返されたTextEditはすべて通常のテキスト編集として変換する。取消・編集・モデル破棄・OFF・版変更・Worker失敗後の古い編集は適用しない。
 
-CDN Monaco 0.55.1では、自然に`/**`を入力してEnterを押しただけでは閉じる`*/`は挿入されない。実際の改行後の本文と位置をnative側の契約検証に使う。fake Workerを使う公開providerテストは接続と編集変換の検証であり、WASIでのPHPDoc生成の証明ではない。runtimeのdispatch・capabilityと新しい資産のexact gateを受領するまで、実生成と文字列・コメント・heredoc・nowdoc・HTML内の非生成は未検証として扱う。既存の明示的なcompletionによる生成とも区別する。
+CDN Monaco 0.55.1では、自然に`/**`を入力してEnterを押しただけでは閉じる`*/`は挿入されない。実際の改行後の本文と位置をnative側の契約検証に使う。fake Workerを使う公開providerテストは接続と編集変換の検証であり、WASIでのPHPDoc生成の証明ではない。phase71で受領したruntimeのdispatch・capabilityと全12版資産を使い、実生成と文字列・コメント・heredoc・nowdoc・HTML内の非生成を検証する。既存の明示的なcompletionによる生成とも区別する。
 
 unit testの探索では`build/`以下の証拠用コピーを除外する。コピーの実行で増えたファイル数や件数をcoverageと数えず、trackedのテスト一覧と実行結果を照合する。
 
@@ -177,3 +177,12 @@ unit testの探索では`build/`以下の証拠用コピーを除外する。コ
 Monaco 0.55.1 の公開 selector には authority、query、fragment の条件がありません。同じ scheme/path に未所有のモデルがある場合、この provider は編集を返しません。Monaco が選択済みの provider から任意の他社 provider へ処理を引き継ぐ公開 API はないため、その組み合わせの共存は保証していません。この制約は WASM の生成機能の検証とは別に扱います。
 
 `src/lsp/wasm/on-type-routing-ui-test.mjs` は実際の CDN Monaco 0.55.1 で自然 Enter と URI 別の要求経路を確認する補助ランナーです。LSP サーバーは明示的な fixture なので、PHPDoc 生成の WASM 検証の代わりにはなりません。`PLAYWRIGHT_BASE_URL` に保持中の専用 preview、`PHPANTOM_ROUTING_OUT` に新しい証拠ディレクトリを指定して実行します。`ac=0` のページに公開 API で検証用のモデルと接続を作り、12 版の WASM は読みません。
+
+
+### phase71 の固定バッチと実ブラウザ検証
+
+採用バッチはmasterに統合済みのc2e596f、入力SHA-256 `4e27e02f1a4b6eb527020a6d493e71127150a27c45befbb718e8c8ec8d34fbca`、initialize identity `49b9a751-release-5e1e498e` に対応する。全12版のWASMと配置用来歴をMakefileの配布先へ配置し、manifestとregistryに各hash/sizeを固定する。候補来歴と配置用来歴のhashは異なり、artifact.pathの配置先変更を含む。第三者原文と索引は `assets/lsp/phpantom/third-party/` に同梱する。これは完全なRust SBOMや法的十分性を宣言するものではない。
+
+`on-type-wasi-ui-test.mjs` はデフォルトで全12版を選び、固定native fixtureの期待値と自然Enter後のraw TextEdits、最終文書、PHP Reflectionを比較する。LF/CRLF/UnicodeとHTML/backtick/nowdocの負例を含む。`PHPANTOM_ONTYPE_VERSIONS` で選んだ部分集合と全12を区別して結果に記録する。全体の打ち切り上限はケース数に対応する検証プロセスの制限であり、製品の性能保証ではない。
+
+`version-cycle-ui-test.mjs` はデフォルトで7.4→8.5→7.4、履歴、ac=0を検証する。`release-ui-test.mjs` の既存required semanticsに、5.6/8.5の実Enter、明示LSP fixtureによるCDNルーティング、実Worker世代の検証を含める。模擬LSPの緑を実WASI生成の代わりにはしない。一般Playwrightのpreview準備は、既定値を変えず `PLAYWRIGHT_BASE_URL` に所有済みの固定production previewを指定できる。既存のexpect 5秒とretry設定は変更しない。

@@ -4,10 +4,10 @@ import { reviewedArtifactFor } from '../phpantom/artifact-registry';
 let compiledPhpantomModule: typeof import('../phpantom/wasm-module-cache').compiledPhpantomModule;
 
 const artifactSha =
-	'e62eeb4bab6f8e3ce2f72f0e5bd124ad580a40731c44d283fec26b8565ad7637';
+	'b863c1c214460ca8951712d719f093028b3a4c2b9686cbefc48bc041f5861d44';
 const artifact85Sha =
-	'd9ca44a41262cc262c4cab16a42976062f4361e1a72ffcb93ab0dc383f5451ac';
-const artifactSize = 19_189_147;
+	'061e93556f1a21546fff6d64439401bd6e0ab7dad3ff061f1fc0ee7726de4b1d';
+const artifactSize = 19_915_106;
 
 function digestBytes(hex: string): ArrayBuffer {
 	const bytes = new Uint8Array(

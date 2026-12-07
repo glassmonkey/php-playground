@@ -334,6 +334,12 @@ try {
 			? 1
 			: 0;
 	await save('result.json', report);
+	if (process.env.PHPANTOM_MATRIX_OUT)
+		await writeFile(
+			process.env.PHPANTOM_MATRIX_OUT,
+			JSON.stringify(report, null, 2) + '\n',
+			{ flag: 'wx' }
+		);
 	await save('EXIT.json', {
 		endedAt: new Date().toISOString(),
 		...report.summary,
