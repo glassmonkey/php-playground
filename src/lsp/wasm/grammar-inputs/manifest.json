@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "version": "1.58.2",
+  "archiveSHA": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
+  "patchSHA": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
+  "expectedSetSHA": "05d395c6f2b729171b7a0fbb7bdef36e9ac1f9b5f1605f70a281add748ddbb1a",
+  "runtimePatchSHA": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+  "runtimeFileManifestSHA": "9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135",
+  "files": {
+    "attributes.patch": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
+    "mago-syntax-1.58.2.crate": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
+    "mago.expected.json": "05d395c6f2b729171b7a0fbb7bdef36e9ac1f9b5f1605f70a281add748ddbb1a",
+    "native-probe.expected.json": "19f5ac3eecbe181553e65eecac559be9785c99f31a45ee9a6c7e9ec2e5abdcae",
+    "workspace.py": "ea5a898f645be1be98583fd41783e5418f3ef5cec7eca89070e253572a2f4dc4"
+  },
+  "scope": "Fixed Mago 1.58.2 archive with attribute grammar setting and three document-string opener matchers in a private build workspace; no registry/cache rewrite or dependency upgrade."
+}
