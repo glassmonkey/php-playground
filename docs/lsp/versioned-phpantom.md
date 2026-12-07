@@ -183,6 +183,6 @@ Monaco 0.55.1 の公開 selector には authority、query、fragment の条件�
 
 採用バッチはmasterに統合済みのc2e596f、入力SHA-256 `4e27e02f1a4b6eb527020a6d493e71127150a27c45befbb718e8c8ec8d34fbca`、initialize identity `49b9a751-release-5e1e498e` に対応する。全12版のWASMと配置用来歴をMakefileの配布先へ配置し、manifestとregistryに各hash/sizeを固定する。候補来歴と配置用来歴のhashは異なり、artifact.pathの配置先変更を含む。第三者原文と索引は `assets/lsp/phpantom/third-party/` に同梱する。これは完全なRust SBOMや法的十分性を宣言するものではない。
 
-`on-type-wasi-ui-test.mjs` はデフォルトで全12版を選び、固定native fixtureの期待値と自然Enter後のraw TextEdits、最終文書、PHP Reflectionを比較する。LF/CRLF/UnicodeとHTML/backtick/nowdocの負例を含む。`PHPANTOM_ONTYPE_VERSIONS` で選んだ部分集合と全12を区別して結果に記録する。全体の打ち切り上限はケース数に対応する検証プロセスの制限であり、製品の性能保証ではない。
+`on-type-wasi-ui-test.mjs` はデフォルトで全12版を選び、固定native fixtureの期待値と自然Enter後のraw TextEdits、最終文書、PHP Reflectionを比較する。LF/CRLF/Unicode、型付き関数・class/property・属性付き宣言とHTML/backtick/heredoc/nowdoc/引用符の負例を含む。fixtureのPHP構文の下限に満たない組合せは理由と版を別記し、成功件数に含めない。全12版の共通ケースは保持する。`PHPANTOM_ONTYPE_VERSIONS` で選んだ部分集合と全12を区別して結果に記録する。全体の打ち切り上限はケース数に対応する検証プロセスの制限であり、製品の性能保証ではない。
 
 `version-cycle-ui-test.mjs` はデフォルトで7.4→8.5→7.4、履歴、ac=0を検証する。`release-ui-test.mjs` の既存required semanticsに、5.6/8.5の実Enter、明示LSP fixtureによるCDNルーティング、実Worker世代の検証を含める。模擬LSPの緑を実WASI生成の代わりにはしない。一般Playwrightのpreview準備は、既定値を変えず `PLAYWRIGHT_BASE_URL` に所有済みの固定production previewを指定できる。既存のexpect 5秒とretry設定は変更しない。

@@ -34,16 +34,36 @@ const positives = JSON.parse(await readFile(fixturePath, 'utf8'));
 const negatives = JSON.parse(await readFile(negativePath, 'utf8'));
 const names = [
 	'LF-natural-untyped',
+	'LF-natural-typed',
+	'LF-class',
+	'LF-property',
+	'LF-typed-summary',
+	'LF-attribute-opaque-unclosed',
 	'CRLF-natural-untyped',
 	'LF-unicode-prefix',
 	'LF-html-no-tag',
 	'LF-backtick',
 	'LF-nowdoc',
+	'LF-heredoc',
+	'LF-single-string',
+	'LF-double-string',
 ];
 const fixtures = names.map((name) =>
 	[...positives, ...negatives].find((f) => f.name === name)
 );
 expect(fixtures.every(Boolean)).toBe(true);
+const eligible = (fixture, version) => {
+	const [major, minor] = version.split('.').map(Number);
+	return (
+		major > fixture.minimumTarget[0] ||
+		(major === fixture.minimumTarget[0] &&
+			minor >= fixture.minimumTarget[1])
+	);
+};
+const requiredCases = versions.reduce(
+	(sum, version) => sum + fixtures.filter((f) => eligible(f, version)).length,
+	0
+);
 const digest = (b) => createHash('sha256').update(b).digest('hex');
 await mkdir(directory, { recursive: true });
 const save = (name, value) =>
@@ -58,7 +78,17 @@ const report = {
 	negativeFixtureSHA: digest(await readFile(negativePath)),
 	startedAt: new Date().toISOString(),
 	scope: 'actual WASI natural Enter for the explicitly recorded versions',
-	boundMs: 30000 + versions.length * fixtures.length * 30000,
+	boundMs: 30000 + requiredCases * 30000,
+	notApplicable: versions.flatMap((version) =>
+		fixtures
+			.filter((f) => !eligible(f, version))
+			.map((f) => ({
+				version,
+				fixture: f.name,
+				minimumTarget: f.minimumTarget,
+				reason: 'declaration syntax requires the fixed native fixture minimum PHP version; not counted as a pass',
+			}))
+	),
 	cases: [],
 };
 await save('START.json', report);
@@ -71,7 +101,7 @@ const timer = setTimeout(() => {
 try {
 	browser = await chromium.launch({ timeout: 10000 });
 	for (const version of versions) {
-		for (const fixture of fixtures) {
+		for (const fixture of fixtures.filter((f) => eligible(f, version))) {
 			const context = await browser.newContext();
 			await context.tracing.start({
 				screenshots: true,
@@ -104,9 +134,18 @@ try {
 			});
 			try {
 				const eol = fixture.source.includes('\r\n') ? '\r\n' : '\n';
+				const phpString = (text) =>
+					"'" +
+					text.replaceAll('\\', '\\\\').replaceAll("'", "\\'") +
+					"'";
+				const reflection =
+					fixture.reflectionKind === 'property'
+						? `new \\ReflectionProperty(${fixture.reflectionSymbol.split('::').map(phpString).join(', ')})`
+						: `new \\${fixture.reflectionKind === 'class' ? 'ReflectionClass' : 'ReflectionFunction'}(${fixture.reflectionSymbol ? phpString(fixture.reflectionSymbol) : "''"})`;
 				const suffix = fixture.expectReflection
-					? `echo "\\nDOC:" . (new \\ReflectionFunction('${fixture.reflectionSymbol.replaceAll('\\', '\\\\')}'))->getDocComment();${eol}`
+					? `echo "\\nDOC:" . (${reflection})->getDocComment();${eol}`
 					: '';
+
 				const afterEnter = fixture.source + suffix;
 				const offset =
 					fixture.source
@@ -287,6 +326,9 @@ try {
 					return monaco.editor.getEditors()[0].getValue();
 				});
 				expect(row.document).toBe(expected);
+				row.visiblePreview = await page
+					.getByTestId('preview-console')
+					.allTextContents();
 				row.status = 'passed';
 			} catch (error) {
 				row.status = 'failed';
@@ -338,7 +380,7 @@ try {
 	report.summary = {
 		passed: report.cases.filter((r) => r.status === 'passed').length,
 		failed: report.cases.filter((r) => r.status === 'failed').length,
-		required: versions.length * fixtures.length,
+		required: requiredCases,
 		expired,
 	};
 	report.exitCode =

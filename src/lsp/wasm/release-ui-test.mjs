@@ -291,7 +291,7 @@ try {
 				PHPANTOM_ONTYPE_VERSIONS: '5.6,8.5',
 				PHPANTOM_ONTYPE_WASI_OUT: join(directory, 'enter-details'),
 			},
-			12
+			25
 		);
 		await run(
 			'routing',
