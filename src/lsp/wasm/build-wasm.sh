@@ -164,8 +164,8 @@ assert "--target wasm32-wasip1" in manifest["build"]["command"]
 assert manifest["source"]["commit"] == "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668"
 assert manifest["source"]["archiveSha256"] == "f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d"
 assert manifest["source"]["cargoLockSha256"] == "0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d"
-assert manifest["source"]["appliedPhaseBPatchSha256"] == "0581b67c401a5a26f56241d69404cc95a6a658c07e39f6a785dc12181aab8ba6"
-assert manifest["source"]["appliedFileManifestSha256"] == "df9756e6a1f1618bc14b6bdd290b348b74442185b16240c383cf9c42771d21fd"
+assert manifest["source"]["appliedPhaseBPatchSha256"] == "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89"
+assert manifest["source"]["appliedFileManifestSha256"] == "9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135"
 assert manifest["stubs"]["commit"] == "2049ca3cfa1feabf52db074108fe776a5713cf02"
 assert manifest["stubs"]["resolvedCommitMarker"] == manifest["stubs"]["commit"]
 assert manifest["stubs"]["archiveSha256"] == "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7"
@@ -209,11 +209,23 @@ else
 	exit 1
 fi
 
+if node "$repo_root/src/lsp/wasm/grammar-policy-test.mjs" "$provenance" \
+ >"$attempt_dir/output/grammar-policy-test.log" 2>&1; then
+ printf '0\n' >"$attempt_dir/output/grammar-policy-test.exit"
+else
+ grammar_status=$?
+ printf '%s\n' "$grammar_status" >"$attempt_dir/output/grammar-policy-test.exit"
+ tail -n 60 "$attempt_dir/output/grammar-policy-test.log" >&2
+ exit 1
+fi
+
 # Keep the original immutable proof and its logs untouched on repeat builds.
 if [[ "$candidate_exists" == false ]]; then
 	mkdir -p "$(dirname "$candidate_dir")"
 	mkdir "$candidate_dir"
 	cp "$artifact" "$provenance" "$artifact_sha_file" "$candidate_dir/"
+	cp "$attempt_dir/output/grammar-workspace.expected.json" "$attempt_dir/output/grammar-preparation.json" "$candidate_dir/"
+	cp "$attempt_dir/output/grammar-policy-test.log" "$attempt_dir/output/grammar-policy-test.exit" "$attempt_dir/output/focused-requests.jsonl" "$attempt_dir/output/focused-accepted.json" "$attempt_dir/output/focused-summary.json" "$candidate_dir/"
 	cp "$attempt_dir/output/versioned-wasi-test.log" "$attempt_dir/output/versioned-wasi-test.exit" "$candidate_dir/"
 fi
 

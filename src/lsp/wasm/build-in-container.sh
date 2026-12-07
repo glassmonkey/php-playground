@@ -11,10 +11,14 @@ expected_stubs_sha256='3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5
 phase_a_patch_sha256='9ba5fdfbe29fcfacc974611159c6aaf6bcdc15797e0e2a2c6cbf6989ad93f3d9'
 reviewed_phase_b_diff_sha256='e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d'
 phase_b_bundle_sha256='60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3'
-phase_b_patch_sha256='0581b67c401a5a26f56241d69404cc95a6a658c07e39f6a785dc12181aab8ba6'
-phase_b_file_manifest_sha256='df9756e6a1f1618bc14b6bdd290b348b74442185b16240c383cf9c42771d21fd'
+phase_b_patch_sha256='5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89'
+phase_b_file_manifest_sha256='9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135'
 patch_file='/opt/phpantom/patches/phase-b-versioned-target.patch'
 file_manifest='/opt/phpantom/patches/phase-b-versioned-target.files.json'
+grammar_input_manifest_sha256='41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d'
+grammar_tool='/opt/phpantom/grammar-inputs/workspace.py'
+grammar_proof='/output/grammar-workspace.expected.json'
+grammar_expected_sha256=''
 target='wasm32-wasip1'
 build_mode="${1:-artifact}"
 php_target="${2:-}"
@@ -80,8 +84,8 @@ if [[ "$stubs_commit" != "$expected_stubs_commit" || "$stubs_sha256" != "$expect
 	exit 1
 fi
 
-patch --dry-run --batch --forward -p1 -d "$source_root" -i "$patch_file"
-patch --batch --forward -p1 -d "$source_root" -i "$patch_file"
+patch --dry-run --batch --forward --fuzz=0 -p1 -d "$source_root" -i "$patch_file"
+patch --batch --forward --fuzz=0 -p1 -d "$source_root" -i "$patch_file"
 if [[ ! -f "$source_root/build_support/stub_availability.rs" || ! -f "$source_root/tests/native_versioned_embedded.rs" ]]; then
 	printf 'Complete Phase B patch is missing its scanner helper or focused native test.\n' >&2
 	exit 1
@@ -116,6 +120,22 @@ for entry in manifest["files"]:
 print(f"Verified {manifest['fileCount']} patched source files against the frozen Phase B manifest.")
 PY
 
+verify_grammar_workspace() {
+ python3 "$grammar_tool" verify --proof "$grammar_proof" \
+  --module-sha "$grammar_input_manifest_sha256" --expected-sha "$grammar_expected_sha256"
+}
+prepare_grammar_workspace() {
+ python3 "$grammar_tool" prepare --source "$source_root" --archive "$archive_path" \
+  --file-manifest "$file_manifest" --patch "$patch_file" --proof "$grammar_proof" \
+  --module-sha "$grammar_input_manifest_sha256" "$@" > /output/grammar-preparation.json
+ grammar_expected_sha256="$(python3 -c 'import json; print(json.load(open("/output/grammar-preparation.json"))["expectedSHA"])')"
+ export PHPANTOM_GRAMMAR_WORKSPACE_SHA256="$grammar_expected_sha256"
+ export PHPANTOM_WORKSPACE_LOCK_SHA256="$(sha256sum /source/Cargo.lock | awk '{print $1}')"
+ cd /source
+ verify_grammar_workspace
+}
+
+export PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256="$grammar_input_manifest_sha256"
 source_cargo_lock_sha256="$actual_cargo_lock_sha256"
 stubs_lock_sha256="$(sha256sum "$stubs_lock" | awk '{print $1}')"
 build_started_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -131,15 +151,21 @@ if [[ "$build_mode" == native-test ]]; then
 	export CARGO_PROFILE_TEST_DEBUG=0
 	mkdir -p "$CARGO_HOME" "$CARGO_TARGET_DIR" "$native_probe"
 	cp -R /opt/phpantom/native-probe/. "$native_probe/"
+	prepare_grammar_workspace --probe "$native_probe"
+	python3 -B /opt/phpantom/test-grammar-inputs.py --proof "$grammar_proof" \
+		--expected-sha "$grammar_expected_sha256" --module-sha "$grammar_input_manifest_sha256" \
+		--output "$attempt_root/grammar-input-tests" > /output/grammar-input-tests.log 2>&1
 	if [[ "$(rustc --version | awk '{print $2}')" != '1.99.0' ]]; then
 		printf 'Expected Rust 1.99.0 in the digest-pinned builder.\n' >&2
 		exit 1
 	fi
 
+	python3 -B /opt/phpantom/test-opener-artifacts.py > /output/opener-artifact-counterexamples.log 2>&1
+
 	behavior_log='/output/native-versioned-embedded.log'
 	behavior_started="$SECONDS"
 	set +e
-	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
 		--manifest-path "$native_probe/Cargo.toml" \
 		--test native_versioned_embedded -- --show-output >"$behavior_log" 2>&1
 	behavior_exit=$?
@@ -166,10 +192,43 @@ PYRESULT
 	quality_log='/output/native-release-quality.log'
 	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
 		--manifest-path "$native_probe/Cargo.toml" \
-		--test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits -- --show-output >"$quality_log" 2>&1
+		--test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits --test native_attribute_docs --test native_attribute_opaque_docs --test native_document_string_completion --test native_variable_alias --test native_boundary_interpolation --test native_completion_edits --test native_coordinates --test native_constant_binding --test native_position_consumers --test native_array_closer --test native_multiline_key --test native_unquoted_key --test native_html_boundary --test native_on_type_formatting -- --show-output >"$quality_log" 2>&1
+	protocol_log='/output/native-on-type-protocol.log'
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
+		--manifest-path "$source_root/Cargo.toml" --lib lsp_dispatch::on_type_contract_tests \
+		-- --show-output >"$protocol_log" 2>&1
+
+	grammar_log='/output/native-grammar-policy.log'
+	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
+		--manifest-path "$source_root/Cargo.toml" --lib grammar_ \
+		-- --show-output >"$grammar_log" 2>&1
+
+	# A broad filter must not silently omit either generation/classmap contract.
+	for required in \
+		lsp_dispatch::grammar_policy_tests::grammar_opener_public_contract \
+		lsp_dispatch::grammar_policy_tests::grammar_classmap_delayed_scan_and_parse_publication \
+		lsp_dispatch::grammar_policy_tests::grammar_classmap_generated_user_stub_contract; do
+		if ! grep -Fxq "test ${required} ... ok" "$grammar_log"; then
+			printf 'Required classmap generation contract did not pass: %s\n' "$required" >&2
+			exit 1
+		fi
+	done
+
+	# Cargo reports the dependency instance used by this grammar-test consumer.
+	python3 -B /opt/phpantom/opener-artifacts.py --log "$grammar_log" \
+		--workspace /source --target "$CARGO_TARGET_DIR" --cargo-home "$CARGO_HOME" \
+		--output /output/opener-artifact-binding.json --args-file /output/opener-args.bin
+	mapfile -d '' -t opener_args < /output/opener-args.bin
+	rustc --edition=2024 -D warnings "$source_root/build_support/grammar-opener-probe.rs" \
+		-L "dependency=$CARGO_TARGET_DIR/debug/deps" "${opener_args[@]}" -o "$attempt_root/grammar-opener-probe"
+	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-cases.json" > /output/grammar-opener-cases.json
+	"$attempt_root/grammar-opener-probe" "$source_root/build_support/grammar-opener-public.json" > /output/grammar-opener-public.json
+	python3 -B /opt/phpantom/opener-artifacts.py --verify /output/opener-artifact-binding.json
+
 	rustc --edition=2024 --test "$source_root/build_support/stub_availability.rs" \
 		-o "$attempt_root/stub-availability-tests"
 	"$attempt_root/stub-availability-tests" > /output/stub-availability-tests.log 2>&1
+	verify_grammar_workspace
 	native_test_seconds="$((SECONDS - behavior_started))"
 	export PHPANTOM_NATIVE_TEST_SECONDS="$native_test_seconds"
 	export PHPANTOM_BEHAVIOR_EXIT="$behavior_exit"
@@ -177,7 +236,7 @@ PYRESULT
 	export PHPANTOM_NATIVE_FAILED="$native_failed"
 	export PHPANTOM_NATIVE_KNOWN_LIMIT_MATCHED="$known_limit_matched"
 	export PHPANTOM_NATIVE_UNEXPECTED_FAILURES="$unexpected_failures"
-	export PHPANTOM_CARGO_LOCK_SHA256="$(sha256sum "$native_probe/Cargo.lock" | awk '{print $1}')"
+	export PHPANTOM_CARGO_LOCK_SHA256="$(sha256sum /source/Cargo.lock | awk '{print $1}')"
 	export PHPANTOM_SOURCE_CARGO_LOCK_SHA256="$source_cargo_lock_sha256"
 	export PHPANTOM_PHASE_A_PATCH_SHA256="$phase_a_patch_sha256"
 	export PHPANTOM_REVIEWED_PHASE_B_DIFF_SHA256="$reviewed_phase_b_diff_sha256"
@@ -212,6 +271,7 @@ summary = {
         "phase_b_patch_sha256": os.environ["PHPANTOM_PHASE_B_PATCH_SHA256"],
         "file_manifest_sha256": os.environ["PHPANTOM_PHASE_B_FILE_MANIFEST_SHA256"],
     },
+    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4"},
     "stubs": {
         "commit": "2049ca3cfa1feabf52db074108fe776a5713cf02",
         "archive_sha256": "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7",
@@ -231,10 +291,12 @@ summary = {
     },
     "scanner_test": {
         "command": "rustc --edition=2024 --test <patched-source>/build_support/stub_availability.rs",
-        "result": "16/16 passed",
+        "result": "required; actual counts are in the test log",
         "log": "stub-availability-tests.log",
     },
-    "release_quality": {"command": "cargo test --locked --test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits -- --show-output", "log": "native-release-quality.log", "required": True},
+    "release_quality": {"command": "cargo test --locked --test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits --test native_attribute_docs --test native_attribute_opaque_docs --test native_document_string_completion --test native_variable_alias --test native_boundary_interpolation --test native_completion_edits --test native_coordinates --test native_constant_binding --test native_position_consumers --test native_array_closer --test native_multiline_key --test native_unquoted_key --test native_html_boundary --test native_on_type_formatting -- --show-output", "log": "native-release-quality.log", "required": True},
+    "grammar_policy": {"command": "cargo test --locked --lib grammar_ -- --show-output", "log": "native-grammar-policy.log", "required": True},
+    "on_type_protocol": {"command": "cargo test --locked --lib lsp_dispatch::on_type_contract_tests -- --show-output", "log": "native-on-type-protocol.log", "required": True},
     "native_test_profile": {"debug": 0, "jobs": 1},
     "rustc_verbose": os.environ["PHPANTOM_RUSTC_VERBOSE"],
     "cargo_version": os.environ["PHPANTOM_CARGO_VERSION"],
@@ -251,7 +313,7 @@ summary = {
 }
 Path("/output/native-test.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 PY
-	printf 'Native probe recorded: raw exit=%s, %s passed, %s failed, legacy knownLimitMatched=%s, unexpected failures=%s; guards 2/2; release quality required; scanner 16/16.\n' \
+	printf 'Native probe recorded: raw exit=%s, %s passed, %s failed, legacy knownLimitMatched=%s, unexpected failures=%s; guards 2/2; release quality required; scanner required; see actual log.\n' \
 		"$behavior_exit" "$native_passed" "$native_failed" "$known_limit_matched" "$unexpected_failures"
 	exit 0
 fi
@@ -335,8 +397,10 @@ fi
 build_command="CARGO_HOME=$CARGO_HOME CARGO_TARGET_DIR=$CARGO_TARGET_DIR PHPANTOM_TARGET_PHP_VERSION=$php_target PHPANTOM_GIT_VERSION=$build_identity cargo rustc --locked --manifest-path $source_root/Cargo.toml --lib --crate-type cdylib --profile wasm-release --target $target"
 export PHPANTOM_BUILD_COMMAND="$build_command"
 build_started_seconds="$SECONDS"
+prepare_grammar_workspace
 cargo rustc --locked --manifest-path "$source_root/Cargo.toml" \
 	--lib --crate-type cdylib --profile wasm-release --target "$target"
+verify_grammar_workspace
 build_elapsed_seconds="$((SECONDS - build_started_seconds))"
 
 shopt -s nullglob
@@ -416,6 +480,7 @@ provenance = {
         "appliedPhaseBPatchSha256": os.environ["PHPANTOM_PHASE_B_PATCH_SHA256"],
         "appliedFileManifestSha256": os.environ["PHPANTOM_PHASE_B_FILE_MANIFEST_SHA256"],
     },
+    "grammarInputs": {"manifestSha256": os.environ["PHPANTOM_GRAMMAR_INPUT_MANIFEST_SHA256"], "workspaceExpectedSha256": os.environ["PHPANTOM_GRAMMAR_WORKSPACE_SHA256"], "magoVersion": "1.58.2", "workspaceLockSha256": os.environ["PHPANTOM_WORKSPACE_LOCK_SHA256"], "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8", "patchSha256": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4"},
     "stubs": {
         "repository": "JetBrains/phpstorm-stubs",
         "commit": os.environ["PHPANTOM_STUBS_COMMIT"],

@@ -1,3 +1,4 @@
+import {validateJsonRpcResultResponse, validateJsonRpcErrorResponse, validateOnTypeFormattingEdits, validateVariableAliasPair, validateSelectedCompletionPair, validateOutsidePhpCompletion, decodePositionFixtureRows} from './completion-contract.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -17,10 +18,10 @@ const reviewedDiff = manifest.source?.reviewedPhaseBDiffSha256
 assert.equal(reviewedDiff,
 	'e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d');
 assert.equal(manifest.source?.appliedPhaseBPatchSha256,
-    '0581b67c401a5a26f56241d69404cc95a6a658c07e39f6a785dc12181aab8ba6',
+    '5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89',
     'current applied PHPantom patch is required before WASM instantiation');
 assert.equal(manifest.source?.appliedFileManifestSha256,
-    'df9756e6a1f1618bc14b6bdd290b348b74442185b16240c383cf9c42771d21fd',
+    '9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135',
     'current applied file manifest is required before WASM instantiation');
 assert.equal(manifest.stubs?.commit, '2049ca3cfa1feabf52db074108fe776a5713cf02');
 if (manifest.stubs?.resolvedCommitMarker) {
@@ -88,10 +89,13 @@ function check(label, condition, actual) {
 function request(method, params) {
 	const id = nextId++;
 	const response = send({ jsonrpc: '2.0', id, method, params });
-	assert.ok(response, `${method} returns a response`);
-	assert.equal(response.id, id, `${method} preserves its request id`);
-	assert.equal(response.error, undefined, `${method} has no JSON-RPC error`);
-	return response;
+	return validateJsonRpcResultResponse(response, id);
+}
+
+function requestError(method, params, expectedCode) {
+    const id = nextId++;
+    const response = send({ jsonrpc: '2.0', id, method, params });
+    return validateJsonRpcErrorResponse(response, id, expectedCode);
 }
 
 function notify(method, params) {
@@ -104,6 +108,7 @@ function initialize() {
 		initializationOptions: { phpVersion: target },
 	});
 	assert.equal(response.result?.serverInfo?.version, buildIdentity);
+    assert.deepEqual(response.result?.capabilities?.documentOnTypeFormattingProvider,{firstTriggerCharacter:'\n'});
 	check(`${target} initialize reports build identity`, true, response.result.serverInfo);
 	notify('initialized', {});
 }
@@ -530,6 +535,599 @@ async function releaseImportRenameOracle() {
     }
 }
 
+async function releaseAttributeDocOracle() {
+    // These declarations are valid PHP8 attribute syntax; earlier targets keep
+    // their existing baseline/user-PHPDoc tests without claiming PHP8 syntax.
+    if (!targetAtLeast(8,0)) return;
+    const rows=(await readFile(new URL('./native-probe/tests/fixtures/attribute-docs.tsv',import.meta.url),'utf8'))
+        .split('\n').filter(row=>row&&!row.startsWith('#')).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n')));
+    assert.equal(rows.length,17,'complete independent attribute-doc inventory');
+    assert.equal(new Set(rows.map(row=>row[4])).size,17,'unique required markers');
+    for (const [source,member,className,kind,marker,rejected] of rows) {
+        await freshEngine();const uri='file:///release/attribute-docs.php';open(uri,source);
+        const lines=source.split('\n');const position={line:lines.length-1,character:lines.at(-1).length};
+        for (const warm of [false,true]) {
+            const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));
+            const item=items.find(value=>value.kind===Number(kind)&&value.data?.m===member&&(!className||value.data?.c===className));
+            assert.ok(item,`${target} ${marker} selected FQN ${className}::${member}`);
+            const resolved=request('completionItem/resolve',item).result;
+            const docs=resolved.documentation?.value??resolved.documentation??'';
+            check(`${target} attribute PHPDoc ${marker} warm=${warm}`,typeof docs==='string'&&docs.includes(marker)&&!docs.includes(rejected),{item,resolved});
+            console.log(`ATTRIBUTE_DOC_RESPONSE ${JSON.stringify({target,marker,warm,source,item,resolved})}`);
+        }
+    }
+}
+
+async function releaseOpaqueAttributeDocOracle() {
+    if (!targetAtLeast(8,0)) return;
+    const rows=(await readFile(new URL('./native-probe/tests/fixtures/attribute-opaque-docs.tsv',import.meta.url),'utf8'))
+        .split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r')));
+    assert.equal(rows.length,84,'complete opaque attribute inventory');
+    assert.equal(new Set(rows.map(row=>row[6])).size,84,'unique opaque attribute cases');
+    for (const [declaration,source,member,owner,kind,marker,name] of rows) {
+        await freshEngine(); open('file:///release/declaration.php',declaration);
+        const uri='file:///release/consumer.php';open(uri,source);
+        const lines=source.split('\n');const position={line:lines.length-1,character:lines.at(-1).length};
+        for (const warm of [false,true]) {
+            const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));
+            const item=items.find(value=>value.kind===Number(kind)&&value.data?.m===member&&(!owner||value.data?.c===owner));
+            assert.ok(item,`${target} ${name} selected FQN ${owner}::${member}`);
+            const resolved=request('completionItem/resolve',item).result;
+            const docs=resolved.documentation?.value??resolved.documentation??'';
+            const valid=typeof docs==='string'&&(marker?docs.includes(marker):!docs.includes('OWN_DOC_'))&&!['FAKE_ARGUMENT','FAKE_BODY','NEIGHBOR_DOC','OTHER_DOC'].some(value=>docs.includes(value));
+            check(`${target} opaque attribute PHPDoc ${name} warm=${warm}`,valid,{item,resolved});
+            console.log(`ATTRIBUTE_OPAQUE_DOC_RESPONSE ${JSON.stringify({target,name,warm,declaration,source,position,item,resolved})}`);
+        }
+    }
+}
+
+async function releaseDocumentStringCompletionOracle() {
+    if (!targetAtLeast(8,0)) return;
+    const rows=(await readFile(new URL('./native-probe/tests/fixtures/document-string-completion.tsv',import.meta.url),'utf8'))
+        .split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r')));
+    assert.equal(rows.length,42,'complete document-string completion inventory');
+    assert.equal(new Set(rows.map(row=>row[8])).size,42,'unique document-string cases');
+    assert.equal(rows.filter(row=>row[7]==='0').length,9,'opaque body negative controls');
+    for (const [source,member,owner,kind,marker,line,character,present,name] of rows) {
+        await freshEngine();const uri='file:///release/samefile.php';open(uri,source);
+        const position={line:Number(line),character:Number(character)};
+        for (const warm of [false,true]) {
+            const response=request('textDocument/completion',{textDocument:{uri},position});
+            const items=completionItems(response);
+            const item=items.find(value=>value.kind===Number(kind)&&value.data?.m===member&&(!owner||value.data?.c===owner));
+            let resolved;
+            if (present==='1') {
+                assert.ok(item,`${target} ${name} selected FQN ${owner}::${member}`);
+                resolved=request('completionItem/resolve',item).result;
+                const docs=resolved.documentation?.value??resolved.documentation??'';
+                check(`${target} document-string completion ${name} warm=${warm}`,typeof docs==='string'&&docs.includes(marker),{item,resolved});
+            } else {
+                check(`${target} opaque body completion ${name} warm=${warm}`,items.length===0,{response});
+            }
+            console.log(`DOCUMENT_STRING_COMPLETION_RESPONSE ${JSON.stringify({target,name,warm,source,position,response,item,resolved})}`);
+        }
+    }
+}
+
+
+async function releaseConstantBindingOracle() {
+    const decode = value => value.replace(/\\(.)/gs, (_, ch) => {
+        assert.ok(['\\','n','r','t'].includes(ch), 'known independent fixture escape');
+        return ({'\\':'\\',n:'\n',r:'\r',t:'\t'})[ch];
+    });
+    const rows = (await readFile(new URL('./native-probe/tests/fixtures/constant-scope.tsv', import.meta.url), 'utf8'))
+        .trimEnd().split('\n').map(row => row.split('\t').map(decode));
+    assert.equal(rows.length, 16); assert.equal(new Set(rows.map(row => row[0])).size, 16);
+    for (const row of rows) {
+        assert.equal(row.length, 16);
+        const [name,source,,identity,text,filter,format,document,,minimum,,line,start,end,cursors] = row;
+        const [major,minor] = minimum.split('.').map(Number);
+        if (!targetAtLeast(major,minor)) continue;
+        for (const cursor of cursors.split(',').map(Number)) {
+            await freshEngine(); const uri='file:///release/constant-contract.php'; open(uri,'<?php const STALE=99;');
+            notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:source}]});
+            const position={line:Number(line),character:Number(start)+cursor};
+            for (const warm of [false,true]) {
+                const response=request('textDocument/completion',{textDocument:{uri},position});
+                const item=completionItems(response).find(value=>value.kind===21&&value.data?.m===identity);
+                assert.ok(item,`${target} ${name} selected constant ${identity}`);
+                const resolved=request('completionItem/resolve',item).result;
+                const expected={label:identity,kind:21,filterText:filter,insertText:text,insertTextFormat:format==='none'?undefined:1,
+                    data:{c:'',m:identity,k:'global_constant',u:uri},textEdit:{range:{start:{line:Number(line),character:Number(start)},end:{line:Number(line),character:Number(end)}},newText:text},document};
+                const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+                check(`${target} constant full-edit ${name} cursor=${cursor} warm=${warm}`,documents.initial===document&&documents.resolved===document,{item,resolved,documents});
+                console.log(`CONSTANT_EDIT_RESPONSE ${JSON.stringify({target,name,cursor,warm,source,position,item,resolved,documents})}`);
+            }
+        }
+    }
+    for (const identity of ['E_ERROR','PHP_SBINDIR','PHP_OUTPUT_HANDLER_PROCESSED']) {
+        const source=`<?php namespace App {const ${identity}=99; echo \\${identity};}`;
+        const start=source.lastIndexOf(`\\${identity}`),end=start+identity.length+1;
+        for (const cursor of [0,3,identity.length+1]) {
+            await freshEngine(); const uri='file:///release/builtin-constant-contract.php';open(uri,source);
+            for (const warm of [false,true]) {
+                const response=request('textDocument/completion',{textDocument:{uri},position:{line:0,character:start+cursor}});
+                const items=completionItems(response);const item=items.find(value=>value.kind===21&&value.data?.m===identity);
+                if(identity!=='E_ERROR'&&!targetAtLeast(8,4)) {check(`${target} unavailable constant ${identity} cursor=${cursor} warm=${warm}`,item===undefined,{response});continue;}
+                assert.ok(item,`${target} existing builtin ${identity}`);const resolved=request('completionItem/resolve',item).result;
+                const expected={label:identity,kind:21,filterText:identity,insertText:`\\${identity}`,data:{c:'',m:identity,k:'global_constant',u:uri},textEdit:{range:{start:{line:0,character:start},end:{line:0,character:end}},newText:`\\${identity}`},document:source};
+                const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+                check(`${target} builtin constant full-edit ${identity} cursor=${cursor} warm=${warm}`,documents.initial===source&&documents.resolved===source,{item,resolved,documents});
+                console.log(`BUILTIN_CONSTANT_EDIT_RESPONSE ${JSON.stringify({target,identity,cursor,warm,source,item,resolved,documents})}`);
+            }
+        }
+    }
+}
+
+
+async function releaseConstantCapOracle() {
+    let declaration='<?php namespace Vendor {';
+    for(let n=0;n<120;n++)declaration+=`const A${String(n).padStart(3,'0')}=0;`;
+    declaration+='const ZzzTOKEN=7; const ZzzToken=99;}';
+    const cases=[
+        ['absolute','namespace Caller {echo \\Vendor\\ZzzTOKEN;}','\\Vendor\\ZzzTOKEN','\\Vendor\\ZzzTOKEN','Vendor\\ZzzTOKEN','Vendor\\ZzzTOKEN',undefined],
+        ['namespace-alias','namespace Caller {use Vendor as V; echo V\\ZzzTOKEN;}','V\\ZzzTOKEN','V\\ZzzTOKEN','Vendor\\ZzzTOKEN','V\\ZzzTOKEN',undefined],
+        ['const-alias','namespace Caller {use const Vendor\\ZzzTOKEN as PICK; echo PICK;}','PICK','PICK','Vendor\\ZzzTOKEN','PICK',undefined],
+        ['ordinary-import','namespace Caller {use const Vendor\\ZzzTOKEN;}','Vendor\\ZzzTOKEN','Vendor\\ZzzTOKEN','Vendor\\ZzzTOKEN','Vendor\\ZzzTOKEN',1],
+        ['case-distinct','namespace Caller {echo \\Vendor\\ZzzToken;}','\\Vendor\\ZzzToken','\\Vendor\\ZzzToken','Vendor\\ZzzToken','Vendor\\ZzzToken',undefined],
+    ];
+    if(targetAtLeast(7,0))cases.push(['mixed-group','namespace Caller {use Vendor\\{function work, const ZzzTOKEN};}','ZzzTOKEN','ZzzTOKEN','Vendor\\ZzzTOKEN','ZzzTOKEN',1]);
+    for(const [name,tail,token,text,identity,filter,format] of cases){
+        const source=declaration+tail,start=source.lastIndexOf(token),end=start+token.length;
+        for(const cursor of [0,3,token.length]){
+            await freshEngine();const uri='file:///release/constant-cap.php';open(uri,'<?php namespace Wrong; const STALE=99;');
+            notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:source}]});
+            for(const warm of [false,true]){
+                const response=request('textDocument/completion',{textDocument:{uri},position:{line:0,character:start+cursor}}),items=completionItems(response);
+                const constantCount=items.filter(item=>item.kind===21).length;
+                assert.ok(constantCount<=100,'constant producer cap, not whole completion response');
+                if(cursor===0){assert.equal(constantCount,100);assert.equal(response.result.isIncomplete,true);}
+                assert.ok(!items.some(item=>item.data?.m==='Wrong\\STALE'),'didChange discards stale identity');
+                const selected=items.filter(item=>item.kind===21&&item.data?.m===identity);assert.equal(selected.length,1,'eligible exact constant retained once');
+                const item=selected[0],resolved=request('completionItem/resolve',item).result;
+                const expected={label:identity,kind:21,filterText:filter,insertText:text,insertTextFormat:format,data:{c:'',m:identity,k:'global_constant',u:uri},textEdit:{range:{start:{line:0,character:start},end:{line:0,character:end}},newText:text},document:source};
+                const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+                check(`${target} constant cap ${name} cursor=${cursor} warm=${warm}`,documents.initial===source&&documents.resolved===source,{item,resolved,documents,constantCount});
+                console.log(`CONSTANT_CAP_EDIT_RESPONSE ${JSON.stringify({target,name,cursor,warm,source,item,resolved,documents,constantCount,nonconstantCount:items.length-constantCount})}`);
+            }
+        }
+    }
+}
+
+async function releaseFullWordCallAndQNameOracle() {
+    const functions=[
+        {name:'fullword-unicode',definition:'<?php namespace Probe; function tar𐐀get(): string {return "user";}',source:'<?php\nnamespace Probe;\n/* 🌟 */ tar𐐀get /* keep */ ();',token:'tar𐐀get',identity:'Probe\\tar𐐀get',text:'tar𐐀get',label:'tar𐐀get()',filter:'tar𐐀get'},
+        {name:'absolute-global-call',definition:'<?php namespace App; function abs($local): int {return 99;}',source:'<?php\nnamespace App;\n\\abs(-7);',token:'\\abs',identity:'abs',text:'\\abs',label:'abs',warmLabel:'abs($num)',filter:'abs'},
+        {name:'aliased-call',definition:'<?php namespace Vendor; function chosen(): string {return "vendor";}',source:'<?php\nnamespace Consumer;\nuse function Vendor\\chosen as picked;\n\\Vendor\\chosen();',token:'\\Vendor\\chosen',identity:'Vendor\\chosen',text:'picked',label:'chosen()',filter:'chosen'},
+    ];
+    // Scalar return syntax is not supported before PHP7; retain a syntax-valid
+    // independent declaration there without changing call or binding expectations.
+    for(const fixture of functions){
+        const definition=targetAtLeast(7,0)?fixture.definition:fixture.definition.replace(/: (string|int)/g,'');
+        const at=fixture.source.lastIndexOf(fixture.token),before=fixture.source.slice(0,at).split('\n'),line=before.length-1,start=before.at(-1).length,end=start+fixture.token.length;
+        const document=fixture.source.slice(0,at)+fixture.text+fixture.source.slice(at+fixture.token.length);
+        for(const cursor of [0,3,fixture.token.length]){
+            await freshEngine();open('file:///release/fullword-definition.php',definition);const uri='file:///release/fullword-consumer.php';open(uri,fixture.source);
+            for(const warm of [false,true]){
+                const response=request('textDocument/completion',{textDocument:{uri},position:{line,character:start+cursor}});
+                const item=completionItems(response).find(value=>value.kind===3&&value.data?.m===fixture.identity);assert.ok(item,`${target} ${fixture.name} selected FQN`);
+                const resolved=request('completionItem/resolve',item).result;
+                const expected={label:warm?(fixture.warmLabel??fixture.label):fixture.label,kind:3,filterText:fixture.filter,insertText:fixture.text,data:{c:'',m:fixture.identity,k:'function',u:uri},textEdit:{range:{start:{line,character:start},end:{line,character:end}},newText:fixture.text},document};
+                const documents=validateSelectedCompletionPair(fixture.source,item,resolved,expected);
+                check(`${target} ${fixture.name} initial/resolved cursor=${cursor} warm=${warm}`,documents.initial===document&&documents.resolved===document,{item,resolved,documents});
+                console.log(`CALL_EDIT_RESPONSE ${JSON.stringify({target,name:fixture.name,cursor,warm,source:fixture.source,item,resolved,documents})}`);
+            }
+        }
+    }
+    let definition='<?php namespace Vendor;\n';for(let n=0;n<120;n++)definition+=`class A${String(n).padStart(3,'0')} {}\n`;definition+='class ZzzTarget {}';
+    const cases=[
+        ['ordinary-import','<?php\nnamespace Caller;\nuse Vendor\\ZzzTarget;','Vendor\\ZzzTarget','Vendor\\ZzzTarget','Vendor\\ZzzTarget',1],
+        ['absolute-new','<?php\nnamespace Caller;\nnew \\Vendor\\ZzzTarget();','\\Vendor\\ZzzTarget','\\Vendor\\ZzzTarget','Vendor\\ZzzTarget',undefined],
+        ['namespace-alias','<?php\nnamespace Caller;\nuse Vendor as Alias;\nnew Alias\\ZzzTarget();','Alias\\ZzzTarget','Alias\\ZzzTarget','Alias\\ZzzTarget',undefined],
+    ];
+    if(targetAtLeast(7,0))cases.push(['group-import','<?php\nnamespace Caller;\nuse Vendor\\{ZzzTarget};','ZzzTarget','ZzzTarget','Vendor\\ZzzTarget',1]);
+    for(const [name,source,token,text,label,format] of cases){
+        const at=source.lastIndexOf(token),before=source.slice(0,at).split('\n'),line=before.length-1,start=before.at(-1).length,end=start+token.length;
+        for(const cursor of [...new Set([0,token.lastIndexOf('\\')+1,token.length])]){
+            await freshEngine();open('file:///release/qname-definition.php',definition);const uri='file:///release/qname-consumer.php';open(uri,source);
+            for(const warm of [false,true]){
+                const response=request('textDocument/completion',{textDocument:{uri},position:{line,character:start+cursor}});const items=completionItems(response);
+                const classCount=items.filter(value=>value.kind===7).length;assert.ok(classCount<=100,'class producer cap');
+                if(name==='ordinary-import'&&cursor===0){assert.equal(classCount,100);assert.equal(response.result.isIncomplete,true);}
+                const selected=items.filter(value=>value.kind===7&&value.data?.m==='Vendor\\ZzzTarget');assert.equal(selected.length,1,'bounded exact QName retained once');
+                const item=selected[0],resolved=request('completionItem/resolve',item).result;
+                const expected={label,kind:7,filterText:text,insertText:text,insertTextFormat:format,data:{c:'',m:'Vendor\\ZzzTarget',k:'class',u:uri},textEdit:{range:{start:{line,character:start},end:{line,character:end}},newText:text},document:source};
+                const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+                check(`${target} QName cap ${name} cursor=${cursor} warm=${warm}`,documents.initial===source&&documents.resolved===source,{item,resolved,documents,classCount});
+                console.log(`QNAME_EDIT_RESPONSE ${JSON.stringify({target,name,cursor,warm,source,item,resolved,documents,classCount})}`);
+            }
+        }
+    }
+}
+
+
+// New PHP8-language fixtures are deliberately separate from the existing
+// all-target API/version oracles. This is assertion source, not artifact proof.
+async function releaseConstantResidualOracle() {
+    const readRows=async(name,rows,fields)=>decodePositionFixtureRows(await readFile(new URL(`./native-probe/tests/fixtures/${name}`,import.meta.url),'utf8'),rows,fields);
+    const original=await readRows('constant-residual-original.tsv',17,13);
+    const expanded=await readRows('constant-residual-expanded.tsv',85,16);
+    const future=await readRows('constant-residual-future.tsv',2,15);
+    const negative=await readRows('constant-residual-negative.tsv',8,8);
+    const changes=await readRows('constant-residual-changes.tsv',6,15);
+    const ask=(uri,position)=>{const response=request('textDocument/completion',{textDocument:{uri},position});assert.equal(response.error,undefined,'completion RPC is supported');return response;};
+    const resolve=item=>{const response=request('completionItem/resolve',item);assert.equal(response.error,undefined,'resolve RPC is supported');assert.ok(response.result);return response.result;};
+    const expectedFor=(f,uri)=>({label:f[4],kind:21,filterText:f[13]??(f[9].startsWith('\\')?f[4]:f[9]),insertText:f[9],insertTextFormat:f[14]==='1'?1:undefined,
+        data:{c:'',m:f[4],k:'global_constant',u:uri},textEdit:{range:{start:{line:Number(f[5]),character:Number(f[6])},end:{line:Number(f[7]),character:Number(f[8])}},newText:f[9]},document:f[10]});
+    const inspect=(f,uri,warm,phase)=>{
+        const response=ask(uri,{line:Number(f[2]),character:Number(f[3])}),items=completionItems(response);
+        const constants=items.filter(item=>item.kind===21);assert.ok(constants.length<=100,'constant producer cap stays100');
+        if(f[12]==='100'){assert.equal(constants.length,100);assert.equal(response.result.isIncomplete,true);}
+        const selected=constants.filter(item=>item.data?.m===f[4]);
+        if(selected.length!==1)console.log(`CONSTANT_RESIDUAL_MISSING ${JSON.stringify({target,phase,name:f[0],warm,source:f[1],response})}`);
+        assert.equal(selected.length,1,`${target} ${phase}/${f[0]} positive`);
+        const item=selected[0],resolved=resolve(item);
+        console.log(`CONSTANT_RESIDUAL_SELECTED ${JSON.stringify({target,phase,name:f[0],warm,source:f[1],item,resolved})}`);
+        const documents=validateSelectedCompletionPair(f[1],item,resolved,expectedFor(f,uri));
+        check(`${target} ${phase} ${f[0]} warm=${warm}`,documents.initial===f[10]&&documents.resolved===f[10],{item,resolved,documents});
+        console.log(`CONSTANT_RESIDUAL_RESPONSE ${JSON.stringify({target,phase,name:f[0],warm,source:f[1],item,resolved,documents})}`);
+    };
+    for(const [phase,rows] of [['original',original],['expanded',expanded]])for(const f of rows){
+        if(phase==='expanded'){
+            const minimum=f[15].split('.').map(Number);assert.ok(['5.6','7.0'].includes(f[15]));
+            if(!targetAtLeast(...minimum)){console.log(`CONSTANT_RESIDUAL_NOT_APPLICABLE ${JSON.stringify({target,name:f[0],minimum:f[15],reason:'authored group-use source requires PHP7.0; not a passed binding case'})}`);continue;}
+        }
+        await freshEngine();const uri='file:///release/constant-residual.php';open(uri,f[1]);
+        for(const warm of [false,true])inspect(f,uri,warm,phase);
+    }
+    for(const f of future){
+        await freshEngine();const uri='file:///release/constant-residual-future.php';open(uri,f[1]);
+        for(const warm of [false,true]){
+            if(warm){
+                const siblingUri='file:///release/constant-residual-sibling.php',source='<?php echo \\PHP_VERSION;';open(siblingUri,source);
+                const items=completionItems(ask(siblingUri,{line:0,character:23})),selected=items.filter(item=>item.kind===21&&item.data?.m==='PHP_VERSION');assert.equal(selected.length,1);
+                const item=selected[0],resolved=resolve(item);
+                validateSelectedCompletionPair(source,item,resolved,{label:'PHP_VERSION',kind:21,filterText:'PHP_VERSION',insertText:'\\PHP_VERSION',data:{c:'',m:'PHP_VERSION',k:'global_constant',u:siblingUri},textEdit:{range:{start:{line:0,character:11},end:{line:0,character:23}},newText:'\\PHP_VERSION'},document:source});
+                console.log(`CONSTANT_RESIDUAL_SIBLING ${JSON.stringify({target,name:f[0],item,resolved})}`);
+            }
+            if(f[0]==='user'||targetAtLeast(8,4))inspect(f,uri,warm,'availability');
+            else {
+                const response=ask(uri,{line:Number(f[2]),character:Number(f[3])});const selected=completionItems(response).filter(item=>item.kind===21&&item.data?.m===f[4]);
+                check(`${target} future constant alias absent warm=${warm}`,selected.length===0,{response});
+                console.log(`CONSTANT_RESIDUAL_FUTURE_ABSENT ${JSON.stringify({target,name:f[0],warm,response})}`);
+            }
+        }
+    }
+    for(const f of negative){
+        await freshEngine();const uri='file:///release/constant-residual-negative.php';open(uri,f[1]);
+        for(const repeat of [false,true]){
+            const response=ask(uri,{line:Number(f[2]),character:Number(f[3])}),constants=completionItems(response).filter(item=>item.kind===21);
+            assert.equal(constants.length,Number(f[5]));if(f[6]==='true')assert.equal(response.result.isIncomplete,true);
+            check(`${target} no ineligible retention ${f[0]} repeat=${repeat}`,!constants.some(item=>item.data?.m===f[4]),{response});
+        }
+    }
+    for(let base=0;base<6;base+=3){
+        await freshEngine();const uri='file:///release/constant-residual-change.php';
+        for(let step=0;step<3;step++){
+            const f=changes[base+step];if(step===0)open(uri,f[1]);else notify('textDocument/didChange',{textDocument:{uri,version:step+1},contentChanges:[{text:f[1]}]});
+            for(const warm of [false,true])inspect(f,uri,warm,'didChange');
+        }
+    }
+}
+
+async function releaseArrayCloserOracle() {
+    const corpora=[['array-closer-original.tsv',15],['array-closer-expanded.tsv',158]];
+    const changedNames=new Set(['LF-newline-step0','CRLF-multilineblock-step2','CR-missing-quote-nextline-step1','mixed-unicode-step3']);
+    for(const [file,count] of corpora){
+        const rows=decodePositionFixtureRows(await readFile(new URL(`./native-probe/tests/fixtures/${file}`,import.meta.url),'utf8'),count,15);
+        assert.equal(new Set(rows.map(f=>f[0])).size,count);
+        for(const f of rows){
+            const [name,source,line,column,label,detail,sort,startLine,start,endLine,end,text,document]=f;
+            await freshEngine();const uri='file:///release/array-closer.php';open(uri,source);
+            const expected={label,kind:5,detail,sortText:sort,filterText:label,
+                textEdit:{range:{start:{line:Number(startLine),character:Number(start)},end:{line:Number(endLine),character:Number(end)}},newText:text},document};
+            const verify=(stage)=>{
+                const items=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));
+                const selected=items.filter(item=>item.label===label&&item.kind===5);assert.equal(selected.length,1,`${name} exact array key`);
+                const initial=selected[0],resolved=request('completionItem/resolve',initial).result;
+                assert.equal(initial.sortText,sort);assert.equal(resolved.sortText,sort);
+                const documents=validateSelectedCompletionPair(source,initial,resolved,expected);
+                check(`${target} array closer ${file}/${name} ${stage}`,documents.initial===document&&documents.resolved===document,{initial,resolved,documents});
+                console.log(`ARRAY_CLOSER_RESPONSE ${JSON.stringify({target,name,stage,source,initial,resolved,documents})}`);
+            };
+            verify('cold');verify('warm');
+            if(changedNames.has(name)){
+                notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:'<?php'}]});
+                notify('textDocument/didChange',{textDocument:{uri,version:3},contentChanges:[{text:source}]});
+                verify('didChange');
+            }
+        }
+    }
+    await freshEngine();const uri='file:///release/array-invalid.php';open(uri,"<?php\r/* 🌟 */ $data=['name'=>7];\r");
+    for(const position of [{line:1,character:4},{line:1,character:999},{line:9,character:0}]){
+        const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));
+        assert.ok(!items.some(item=>item.label==='name'&&item.kind===5),'invalid coordinate never selects array key');
+    }
+}
+
+async function releaseMultilineKeyOracle() {
+    const changedNames=new Set(['LF-single-adjacent-step0','CRLF-double-later-cursor-step2','CR-single-unicode-step1','mixed-double-block-step1','LF-single-later-cursor-step1','mixed-double-later-cursor-step2']);
+    for(const [file,count] of [['multiline-key-original.tsv',6],['multiline-key-expanded.tsv',201],['multiline-key-boundary.tsv',2]]){
+        const rows=decodePositionFixtureRows(await readFile(new URL(`./native-probe/tests/fixtures/${file}`,import.meta.url),'utf8'),count,15);
+        assert.equal(new Set(rows.map(f=>f[0])).size,count);
+        for(const f of rows){
+            const [name,source,line,column,label,detail,sort,startLine,start,endLine,end,text,document,mode,stdout]=f;
+            assert.ok(mode==='valid'||mode==='draft');assert.equal(stdout,mode==='valid'?'7':'<draft>');
+            await freshEngine();const uri='file:///release/multiline-key.php';open(uri,source);
+            const expected={label,kind:5,detail,filterText:label,textEdit:{range:{start:{line:Number(startLine),character:Number(start)},end:{line:Number(endLine),character:Number(end)}},newText:text},document};
+            const verify=stage=>{
+                const items=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));
+                const selected=items.filter(item=>item.label===label&&item.kind===5);assert.equal(selected.length,1,`${target} ${name} exact logical key`);
+                const initial=selected[0],resolved=request('completionItem/resolve',initial).result;
+                assert.equal(initial.sortText,sort);assert.equal(resolved.sortText,sort);
+                const documents=validateSelectedCompletionPair(source,initial,resolved,expected);
+                check(`${target} multiline key ${name} ${stage} ${mode}`,documents.initial===document&&documents.resolved===document,{initial,resolved,documents});
+                console.log(`MULTILINE_KEY_RESPONSE ${JSON.stringify({target,name,stage,mode,source,initial,resolved,documents})}`);
+            };
+            verify('cold');verify('warm');
+            if(changedNames.has(name)){
+                notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:'<?php'}]});
+                notify('textDocument/didChange',{textDocument:{uri,version:3},contentChanges:[{text:source}]});verify('didChange');
+            }
+        }
+        if(file==='multiline-key-expanded.tsv'){
+            const f=rows.find(f=>f[0]==='LF-single-unicode-step1');assert.ok(f);
+            await freshEngine();const uri='file:///release/multiline-invalid.php';open(uri,f[1]);
+            for(const position of [{line:Number(f[7]),character:Number(f[8])+2},{line:99,character:0},{line:0,character:999}]){
+                const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));
+                assert.ok(!items.some(item=>item.label===f[4]&&item.kind===5),'invalid original coordinate cannot select logical key');
+            }
+        }
+    }
+}
+
+async function releaseUnquotedKeyOracle(){
+    const changed=new Set(['CRLF-valueLF-empty-step0','CR-valueCRLF-bare-step1','mixed-chained-step1','rawKeep-chained-step2','server-double']);
+    for(const [file,count] of [['unquoted-key-original.tsv',1],['unquoted-key-reviewed.tsv',3],['unquoted-key-brace.tsv',2],['unquoted-key-expanded.tsv',249],['unquoted-key-comment.tsv',12]]){
+        const rows=decodePositionFixtureRows(await readFile(new URL(`./native-probe/tests/fixtures/${file}`,import.meta.url),'utf8'),count,15);assert.equal(new Set(rows.map(f=>f[0])).size,count);
+        for(const f of rows){
+            const [name,source,line,column,label,detail,sort,startLine,start,endLine,end,text,document,mode,stdout]=f;assert.equal(mode,'valid');assert.equal(stdout,'7');
+            await freshEngine();const uri='file:///release/unquoted-key.php';open(uri,source);
+            const expected={label,kind:5,detail,filterText:label,textEdit:{range:{start:{line:Number(startLine),character:Number(start)},end:{line:Number(endLine),character:Number(end)}},newText:text},document};
+            const verify=stage=>{const all=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));const selected=all.filter(i=>i.label===label&&i.kind===5);assert.equal(selected.length,1,`${target} ${name} logical key`);const initial=selected[0],resolved=request('completionItem/resolve',initial).result;assert.equal(initial.sortText,sort);assert.equal(resolved.sortText,sort);const documents=validateSelectedCompletionPair(source,initial,resolved,expected);check(`${target} array producer ${name} ${stage}`,documents.initial===document&&documents.resolved===document,{initial,resolved,documents});console.log(`UNQUOTED_KEY_RESPONSE ${JSON.stringify({target,name,stage,source,initial,resolved,documents})}`);};
+            verify('cold');verify('warm');if(changed.has(name)){notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:'<?php'}]});notify('textDocument/didChange',{textDocument:{uri,version:3},contentChanges:[{text:source}]});verify('didChange');}
+        }
+    }
+    const negatives=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/unquoted-key-negative.tsv',import.meta.url),'utf8'),4,5);
+    for(const [name,source,line,column] of negatives){await freshEngine();const uri='file:///release/not-array-code.php';open(uri,source);for(const warm of[false,true]){const items=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));assert.deepEqual(items,[],`${name} noncode ${warm}`);}}
+    const rows=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/unquoted-key-expanded.tsv',import.meta.url),'utf8'),249,15);const f=rows.find(f=>f[0]==='LF-unicode-step1');assert.ok(f);await freshEngine();const uri='file:///release/array-invalid-position.php';open(uri,f[1]);for(const position of[{line:Number(f[7]),character:Number(f[8])-2},{line:99,character:0},{line:0,character:999}]){const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));assert.ok(!items.some(i=>i.label===f[4]&&i.kind===5),'invalid original position not an array key');}
+}
+
+
+async function releaseOnTypeFormattingOracle(){
+    const positives=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-positive-cases.json',import.meta.url),'utf8'));
+    const negatives=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-negative-cases.json',import.meta.url),'utf8'));
+    const supplementary=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-supplementary-cases.json',import.meta.url),'utf8'));
+    assert.equal(positives.length,60);assert.equal(negatives.length,40);assert.equal(supplementary.length,13);
+    const throwsCases=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-throws-cases.json',import.meta.url),'utf8'));assert.equal(throwsCases.length,6);
+    const closedCases=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-closed-cases.json',import.meta.url),'utf8'));assert.equal(closedCases.length,16);
+    const namespaceCases=JSON.parse(await readFile(new URL('./native-probe/tests/fixtures/on-type-namespace-cases.json',import.meta.url),'utf8'));assert.equal(namespaceCases.length,28);
+    const applicable=positives.filter(c=>targetAtLeast(...c.minimumTarget));
+    assert.equal(applicable.length,target==='5.6'?40:targetAtLeast(8,0)?60:48);
+    const warmSibling=()=>{const uri='file:///release/on-type-warm.php';open(uri,'<?php abs');const all=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:0,character:9}}));const selected=all.find(i=>i.kind===3&&i.data?.m==='abs');assert.ok(selected);assert.equal(request('completionItem/resolve',selected).result.data?.m,'abs');};
+    for(const c of [...applicable,...negatives.filter(c=>targetAtLeast(...c.minimumTarget)),...supplementary.filter(c=>targetAtLeast(...c.minimumTarget)),...throwsCases.filter(c=>targetAtLeast(...c.minimumTarget)),...closedCases.filter(c=>targetAtLeast(...c.minimumTarget)),...namespaceCases.filter(c=>targetAtLeast(...c.minimumTarget))]){
+        await freshEngine();const uri='file:///release/on-type.php';open(uri,c.source);
+        for(const warm of [false,true]){
+            if(warm)warmSibling();
+            const params={textDocument:{uri},position:c.position,ch:c.ch,options:c.options};const response=request('textDocument/onTypeFormatting',params);
+            assert.equal(response.error,undefined);assert.ok(Object.hasOwn(response,'result'));
+            const document=validateOnTypeFormattingEdits(c.source,response.result,c.expectedEdits,c.expectedDocument);
+            check(`${target} onType ${c.name} ${warm}`,document===c.expectedDocument);
+            console.log(`ON_TYPE_RESPONSE ${JSON.stringify({target,name:c.name,warm,source:c.source,params,response,document})}`);
+        }
+    }
+    await freshEngine();const uri='file:///release/on-type-protocol.php';
+    const c=applicable.find(c=>c.name==='LF-natural-untyped');assert.ok(c);open(uri,c.source);
+    const params={textDocument:{uri},position:c.position,ch:c.ch,options:c.options};
+    const invalid=[null,{}, {...params,position:{line:-1,character:0}}, {...params,ch:4}, {...params,options:{tabSize:'4',insertSpaces:true}}, {...params,options:{tabSize:4}}];
+    for(const bad of invalid){const response=requestError('textDocument/onTypeFormatting',bad,-32602);assert.equal(response.error.code,-32602);assert.equal(Object.hasOwn(response,'result'),false);check(`${target} onType malformed params`,true);}
+    const unknown=request('textDocument/onTypeFormatting',{...params,textDocument:{uri:'untitled:on-type-unopened'}});assert.equal(unknown.error,undefined);assert.equal(unknown.result,null);
+    notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:c.source.replaceAll('$name','$changed')}]});
+    const changed=request('textDocument/onTypeFormatting',params);assert.equal(changed.error,undefined);const edits=structuredClone(c.expectedEdits);for(const edit of edits)edit.newText=edit.newText.replaceAll('$name','$changed');
+    validateOnTypeFormattingEdits(c.source.replaceAll('$name','$changed'),changed.result,edits,c.expectedDocument.replaceAll('$name','$changed'));
+}
+
+async function releaseHtmlAdmissionOracle(){
+    const positives=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/html-php-positive.tsv',import.meta.url),'utf8'),52,15);
+    for(const [file,count] of [['nested-interpolation-original.tsv',3],['nested-interpolation-expanded.tsv',204]]){
+        const rows=decodePositionFixtureRows(await readFile(new URL(`./native-probe/tests/fixtures/${file}`,import.meta.url),'utf8'),count,15);
+        assert.equal(new Set(rows.map(f=>f[0])).size,count);
+        positives.push(...rows);
+    }
+    const negatives=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/html-outside-negative.tsv',import.meta.url),'utf8'),65,5);
+    const warmSibling=()=>{const uri='file:///release/html-warm-sibling.php';open(uri,'<?php abs');const all=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:0,character:9}}));const selected=all.find(i=>i.kind===3&&i.data?.m==='abs');assert.ok(selected,'real PHP sibling builtin');assert.equal(request('completionItem/resolve',selected).result.data?.m,'abs');};
+    const verifyPositive=(uri,f,stage)=>{const [name,source,line,column,label,detail,sort,startLine,start,endLine,end,text,document]=f;const wanted={label,kind:5,detail,sortText:sort,filterText:label,textEdit:{range:{start:{line:Number(startLine),character:Number(start)},end:{line:Number(endLine),character:Number(end)}},newText:text}};const all=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));const selected=all.filter(i=>i.label===label&&i.kind===5);assert.equal(selected.length,1,`${target} ${name} PHP positive`);const initial=selected[0],resolved=request('completionItem/resolve',initial).result;assert.deepEqual(initial,wanted);assert.deepEqual(resolved,wanted);const documents=validateSelectedCompletionPair(source,initial,resolved,{...wanted,document});check(`${target} HTML/PHP ${name} ${stage}`,documents.initial===document&&documents.resolved===document,{initial,resolved,documents});console.log(`HTML_PHP_RESPONSE ${JSON.stringify({target,name,stage,source,initial,resolved,documents})}`);};
+    for(const f of positives){await freshEngine();const uri='file:///release/html-boundary.php';open(uri,f[1]);verifyPositive(uri,f,'cold');warmSibling();verifyPositive(uri,f,'warm');}
+    for(const f of negatives){const[name,source,line,column]=f;await freshEngine();const uri='file:///release/html-boundary.php';open(uri,source);for(const warm of[false,true]){if(warm)warmSibling();const response=request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}});validateOutsidePhpCompletion(response);check(`${target} outside PHP ${name} ${warm}`,true);console.log(`HTML_OUTSIDE_RESPONSE ${JSON.stringify({target,name,warm,source,response,document:source})}`);}}
+    if(targetAtLeast(7,0)){
+        const docs=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/html-phpdoc-positive.tsv',import.meta.url),'utf8'),6,6);
+        for(const[name,source,line,column,document]of docs){await freshEngine();const uri='file:///release/html-docblock.php';open(uri,source);const wanted={label:'@param int $alpha',kind:14,detail:'Document a function parameter',sortText:'0a_@param_000',filterText:'@param',insertText:'param int $alpha'};for(const warm of[false,true]){if(warm)warmSibling();const all=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:Number(line),character:Number(column)}}));const selected=all.filter(i=>i.label===wanted.label);assert.equal(selected.length,1);const initial=selected[0],resolved=request('completionItem/resolve',initial).result;assert.deepEqual(initial,wanted);assert.deepEqual(resolved,wanted);const documents=validateSelectedCompletionPair(source,initial,resolved,{...wanted,fallbackRange:{start:{line:Number(line),character:Number(column)-2},end:{line:Number(line),character:Number(column)}},document});check(`${target} PHPDoc reopen ${name} ${warm}`,documents.initial===document&&documents.resolved===document);}}
+    }
+    const first=positives.find(f=>f[0]==='LF-single-code'),last=positives.find(f=>f[0]==='CR-//-same-line-reopen'),html=negatives.find(f=>f[0]==='original');assert.ok(first&&last&&html);await freshEngine();const uri='file:///release/html-change.php';open(uri,first[1]);verifyPositive(uri,first,'change0');notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:html[1]}]});validateOutsidePhpCompletion(request('textDocument/completion',{textDocument:{uri},position:{line:Number(html[2]),character:Number(html[3])}}));notify('textDocument/didChange',{textDocument:{uri,version:3},contentChanges:[{text:last[1]}]});verifyPositive(uri,last,'change2');
+}
+
+async function releasePositionConsumerOracle() {
+    if (!targetAtLeast(8,0)) return;
+    const rows=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/position-consumers-contract-v2.tsv',import.meta.url),'utf8'),111,23);
+    assert.equal(rows.length,111);assert.equal(new Set(rows.map(row=>row[1])).size,111);
+    const scaffold=await readFile(new URL('./native-probe/tests/fixtures/position-consumer-contract-scaffold.php',import.meta.url),'utf8');
+    for(const f of rows){
+        assert.equal(f.length,23);
+        const [family,name,source,line,column,label,kind,member,owner,forbidden,mode,startLine,start,endLine,end,text,insert,filter,format,document,detail,dataKind,marker]=f;
+        await freshEngine();open('file:///release/position-scaffold.php',scaffold);const uri='file:///release/position-consumer.php';open(uri,source);
+        const position={line:Number(line),character:Number(column)},range={start:{line:Number(startLine),character:Number(start)},end:{line:Number(endLine),character:Number(end)}};
+        for(const warm of [false,true]){
+            const response=request('textDocument/completion',{textDocument:{uri},position}),items=completionItems(response);
+            const selected=items.filter(item=>item.label===label&&item.kind===Number(kind));assert.equal(selected.length,1,`${target} ${name} positive candidate`);
+            for(const wrong of forbidden.split(',').filter(Boolean))assert.ok(!items.some(item=>item.label===wrong),`${name} wrong attribute target ${wrong}`);
+            const item=selected[0],resolved=request('completionItem/resolve',item).result;
+            const expected={label,kind:Number(kind),filterText:filter,insertText:insert==='<none>'?undefined:insert,insertTextFormat:format==='2'?2:undefined,
+                data:dataKind==='none'?undefined:{c:owner,m:member,k:dataKind,u:uri},
+                textEdit:mode==='implicit'?undefined:{range,newText:text},document};
+            if(mode==='implicit')expected.fallbackRange=range;
+            if(detail!=='<ignore>')expected.detail=detail;
+            if(kind==='15')expected.preselect=true;
+            const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+            if(marker){const docs=resolved.documentation?.value??resolved.documentation??'';assert.ok(typeof docs==='string'&&docs.includes(marker),`${name} exact selected declaration docs`);}
+            check(`${target} Position consumer ${family}/${name} warm=${warm}`,documents.initial===document&&documents.resolved===document,{item,resolved,documents});
+            console.log(`POSITION_CONSUMER_RESPONSE ${JSON.stringify({target,family,name,warm,source,position,item,resolved,documents})}`);
+        }
+    }
+    for(const eol of ['\n','\r\n','\r']){
+        const source=`<?php${eol}/** @pa */${eol}function f(int $alpha): int {return $alpha;}${eol}`;
+        await freshEngine();const uri='file:///release/original-phpdoc-position.php';open(uri,source);
+        for(const warm of [false,true]){
+            const response=request('textDocument/completion',{textDocument:{uri},position:{line:1,character:7}});
+            const item=completionItems(response).find(item=>item.label==='@param int $alpha');assert.ok(item,'original PHPDoc positive');const resolved=request('completionItem/resolve',item).result;
+            const document=source.replace('@pa */','@param int $alpha */');
+            const expected={label:'@param int $alpha',kind:14,detail:'Document a function parameter',filterText:'@param',insertText:'param int $alpha',
+                fallbackRange:{start:{line:1,character:5},end:{line:1,character:7}},document};
+            const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+            check(`${target} original PHPDoc canonical ${JSON.stringify(eol)} warm=${warm}`,documents.initial===document&&documents.resolved===document,{item,resolved,documents});
+        }
+    }
+    const generations=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/generation-attributes.tsv',import.meta.url),'utf8'),44,7);
+    assert.equal(generations.length,44);assert.equal(new Set(generations.map(row=>row[0])).size,44);
+    for(const [name,source,line,column,text,document,fqn] of generations){
+        assert.ok(fqn.length>0, `${name} independent declaration FQN`);
+        await freshEngine();open('file:///release/generation-attribute-class.php','<?php #[\\Attribute(\\Attribute::TARGET_ALL|\\Attribute::IS_REPEATABLE)] class GenAttr {function __construct(...$args){}}');const uri='file:///release/generation-opaque.php';open(uri,source);
+        const position={line:Number(line),character:Number(column)};
+        for(const warm of [false,true]){
+            const response=request('textDocument/completion',{textDocument:{uri},position});const item=completionItems(response).find(item=>item.label==='/** PHPDoc Block */');assert.ok(item,`${target} ${name} generation positive`);const resolved=request('completionItem/resolve',item).result;
+            const expected={label:'/** PHPDoc Block */',kind:15,detail:'Generate PHPDoc block',preselect:true,filterText:'/**',insertTextFormat:2,
+                textEdit:{range:{start:{line:Number(line),character:0},end:position},newText:text},document};
+            const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+            check(`${target} opaque generation ${name} warm=${warm}`,documents.initial===document&&documents.resolved===document,{item,resolved,documents});
+            console.log(`GENERATION_OPAQUE_RESPONSE ${JSON.stringify({target,name,fqn,warm,source,position,item,resolved,documents})}`);
+        }
+    }
+    const lexical=decodePositionFixtureRows(await readFile(new URL('./native-probe/tests/fixtures/position-lexical-contexts.tsv',import.meta.url),'utf8'),36,7);
+    assert.equal(lexical.length,36);assert.equal(new Set(lexical.map(row=>row[0])).size,36);
+    for(const [name,source,line,column,mode,start,end] of lexical){
+        await freshEngine();open('file:///release/lexical-scaffold.php',scaffold);const uri='file:///release/lexical-consumer.php';open(uri,source);
+        const position={line:Number(line),character:Number(column)};
+        for(const warm of [false,true]){
+            const response=request('textDocument/completion',{textDocument:{uri},position}),items=completionItems(response);
+            if(mode==='empty'){check(`${target} noncode ${name} warm=${warm}`,items.length===0,{response});continue;}
+            const selected=items.filter(item=>item.label==='property'&&item.kind===10);assert.equal(selected.length,1,`${name} interpolation positive`);
+            const item=selected[0],resolved=request('completionItem/resolve',item).result;
+            const expected={label:'property',kind:10,detail:'string',filterText:'property',insertText:'property',data:{c:'Box',m:'property',k:'property',u:uri},
+                fallbackRange:{start:{line:Number(line),character:Number(start)},end:{line:Number(line),character:Number(end)}},document:source};
+            const documents=validateSelectedCompletionPair(source,item,resolved,expected);
+            check(`${target} interpolation ${name} warm=${warm}`,documents.initial===source&&documents.resolved===source,{item,resolved,documents});
+            console.log(`POSITION_LEXICAL_RESPONSE ${JSON.stringify({target,name,warm,source,position,item,resolved,documents})}`);
+        }
+    }
+    for(const family of ['doc-variable','shape-closed','attribute-property','member-after-cursor']){
+        await freshEngine();open('file:///release/changed-scaffold.php',scaffold);const uri='file:///release/changed-consumer.php';
+        for(const [version,eol] of [[1,'LF'],[2,'CR'],[3,'CRLF']]){
+            const selected=rows.filter(row=>row[1]===`${family}-${eol}`);assert.equal(selected.length,1);const f=selected[0];
+            if(version===1)open(uri,f[2]);else notify('textDocument/didChange',{textDocument:{uri,version},contentChanges:[{text:f[2]}]});
+            const range={start:{line:Number(f[11]),character:Number(f[12])},end:{line:Number(f[13]),character:Number(f[14])}};
+            for(const warm of [false,true]){
+                const response=request('textDocument/completion',{textDocument:{uri},position:{line:Number(f[3]),character:Number(f[4])}});
+                const item=completionItems(response).find(item=>item.label===f[5]&&item.kind===Number(f[6]));assert.ok(item,`${f[1]} didChange positive`);const resolved=request('completionItem/resolve',item).result;
+                const expected={label:f[5],kind:Number(f[6]),filterText:f[17],insertText:f[16]==='<none>'?undefined:f[16],insertTextFormat:f[18]==='2'?2:undefined,
+                    data:f[21]==='none'?undefined:{c:f[8],m:f[7],k:f[21],u:uri},textEdit:f[10]==='implicit'?undefined:{range,newText:f[15]},document:f[19]};
+                if(f[10]==='implicit')expected.fallbackRange=range;
+                if(f[20]!=='<ignore>')expected.detail=f[20];
+                const documents=validateSelectedCompletionPair(f[2],item,resolved,expected);
+                check(`${target} changed Position consumer ${family} ${eol} warm=${warm}`,documents.initial===f[19]&&documents.resolved===f[19],{item,resolved,documents});
+            }
+        }
+    }
+
+}
+
+async function releaseVariableAliasOracle() {
+    const rows=(await readFile(new URL('./native-probe/tests/fixtures/variable-alias.tsv',import.meta.url),'utf8'))
+        .split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r')));
+    assert.equal(rows.length,36,'complete variable/alias inventory');
+    assert.equal(new Set(rows.map(row=>row[0])).size,36,'unique variable/alias cases');
+    assert.deepEqual(rows.filter(row=>row[0].startsWith('alias-version-')).map(row=>row[13]),['5.6','7.0','7.1','7.2','7.3','7.4','8.0','8.1','8.2','8.3','8.4','8.5'],'independent exact target decisions');
+    const selected=rows.filter(row=>row[0].startsWith('alias-version-')?row[13]===target:row[7]==='6'||targetAtLeast(8,0));
+    assert.equal(selected.length,targetAtLeast(8,0)?25:13);
+    for (const [name,initial,source,line,character,label,identity,kind,start,end,text,wantDoc,, ,present] of selected) {
+        await freshEngine();const uri='inmemory://model/1';open(uri,initial);
+        notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{text:source}]});
+        const position={line:Number(line),character:Number(character)};
+        for (const warm of [false,true]) {
+            const response=request('textDocument/completion',{textDocument:{uri},position});
+            const items=completionItems(response);const item=items.find(value=>value.label===label&&value.kind===Number(kind)&&(kind==='6'||value.data?.m===identity));
+            let resolved,accepted;
+            if (present==='0') {
+                check(`${target} variable/alias negative ${name} warm=${warm}`,item===undefined,{response});
+            } else {
+                assert.ok(item,`${target} ${name} selected ${identity}`);
+                resolved=request('completionItem/resolve',item).result;
+                const expected={label,identity,kind:Number(kind),text,range:{start:{line:Number(line),character:Number(start)},end:{line:Number(line),character:Number(end)}},filter:text.startsWith('\\')?text:label,format:text.includes('$0')?2:undefined,document:wantDoc};
+                const documents=validateVariableAliasPair(source,item,resolved,expected);
+                accepted=documents.initial;
+                check(`${target} variable/alias original+resolved ${name} warm=${warm}`,documents.initial===wantDoc&&documents.resolved===wantDoc,{item,resolved,documents});
+                if(name==='attribute-alias-ASCII-control'&&!warm){
+                    const original=JSON.stringify(item);
+                    for(const mutation of ['newText','range','additional']){
+                        const mutant=JSON.parse(JSON.stringify(resolved));
+                        if(mutation==='newText')mutant.textEdit.newText='Wrong';
+                        if(mutation==='range')mutant.textEdit.range.end.character-=1;
+                        if(mutation==='additional')mutant.additionalTextEdits=[{range:{start:{line:0,character:0},end:{line:0,character:0}},newText:'/* unexpected */'}];
+                        assert.deepEqual(mutant.data,resolved.data,'selected identity unchanged');
+                        assert.equal(JSON.stringify(item),original,'initial payload unchanged');
+                        assert.throws(()=>validateVariableAliasPair(source,item,mutant,expected),{name:'AssertionError'});
+                        check(`${target} resolved-only ${mutation} mutation rejected`,true);
+                    }
+                }
+            }
+            console.log(`VARIABLE_ALIAS_RESPONSE ${JSON.stringify({target,name,warm,source,position,response,item,resolved,accepted})}`);
+        }
+    }
+}
+
+async function releaseBoundaryInterpolationOracle() {
+    if(!targetAtLeast(8,0))return;
+    const rows=(await readFile(new URL('./native-probe/tests/fixtures/boundary-interpolation.tsv',import.meta.url),'utf8')).split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r').replaceAll('\\t','\t')));
+    assert.equal(rows.length,36,'complete independent boundary/interpolation table');
+    assert.equal(new Set(rows.map(row=>row[8])).size,36,'unique boundary/interpolation cases');
+    for(const [source,member,owner,kind,marker,line,character,present,name] of rows){
+        await freshEngine();const uri='file:///independent.php';open(uri,source);const position={line:Number(line),character:Number(character)};
+        for(const warm of [false,true]){
+            const response=request('textDocument/completion',{textDocument:{uri},position});const items=completionItems(response);
+            const item=items.find(value=>value.kind===Number(kind)&&value.data?.m===member&&(!owner||value.data?.c===owner));let resolved;
+            if(present==='0')check(`${target} literal boundary ${name} warm=${warm}`,items.length===0,{response});
+            else{
+                assert.ok(item,`${target} ${name} selected ${owner}::${member}`);resolved=request('completionItem/resolve',item).result;
+                const doc=resolved.documentation?.value??resolved.documentation??'';
+                for(const key of ['c','m','k'])assert.equal(resolved.data?.[key],item.data?.[key],`${name} resolved identity ${key}`);
+                for(const key of ['textEdit','additionalTextEdits','insertText','insertTextFormat','insertTextMode','textEditText','command'])assert.deepEqual(resolved[key],item[key],`${name} resolved full edit field ${key}`);
+                check(`${target} boundary/interpolation ${name} warm=${warm}`,typeof doc==='string'&&doc.includes(marker),{item,resolved});
+            }
+            console.log(`BOUNDARY_INTERPOLATION_RESPONSE ${JSON.stringify({target,name,warm,source,position,response,item,resolved})}`);
+        }
+    }
+    const consumers=(await readFile(new URL('./native-probe/tests/fixtures/boundary-doc-consumer.tsv',import.meta.url),'utf8')).split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r').replaceAll('\\t','\t')));
+    assert.equal(consumers.length,2,'LF/CR separate consumer controls');
+    for(const [name,declaration,source,marker] of consumers){
+        await freshEngine();open('file:///declaration.php',declaration);const uri='file:///consumer.php';open(uri,source);
+        for(const warm of [false,true]){
+            const items=completionItems(request('textDocument/completion',{textDocument:{uri},position:{line:1,character:3}}));const item=items.find(value=>value.kind===7&&value.data?.m==='Target');assert.ok(item,`${name} separate consumer Target`);const resolved=request('completionItem/resolve',item).result;
+            assert.equal(resolved.data?.m,'Target');for(const key of ['textEdit','additionalTextEdits','insertText','insertTextFormat','insertTextMode','textEditText','command'])assert.deepEqual(resolved[key],item[key],`${name} consumer edit field ${key}`);
+            const docs=resolved.documentation?.value??resolved.documentation??'';check(`${target} separate consumer ${name} warm=${warm}`,typeof docs==='string'&&docs.includes(marker),{item,resolved});
+            console.log(`SEPARATE_BOUNDARY_DOC_RESPONSE ${JSON.stringify({target,name,warm,declaration,source,item,resolved})}`);
+        }
+    }
+
+}
+
 async function releaseSharedConstantDeclarations() {
     for (const symbol of ['PHP_SBINDIR','PHP_OUTPUT_HANDLER_PROCESSED']) {
         await freshEngine();
@@ -562,6 +1160,21 @@ await releaseLanguageOracle();
 await releaseImportOracle();
 await releaseImportEditOracle();
 await releaseImportRenameOracle();
+await releaseAttributeDocOracle();
+await releaseOpaqueAttributeDocOracle();
+await releaseDocumentStringCompletionOracle();
+await releaseVariableAliasOracle();
+await releaseConstantBindingOracle();
+await releaseConstantCapOracle();
+await releaseFullWordCallAndQNameOracle();
+await releaseConstantResidualOracle();
+await releasePositionConsumerOracle();
+await releaseArrayCloserOracle();
+await releaseMultilineKeyOracle();
+await releaseUnquotedKeyOracle();
+await releaseHtmlAdmissionOracle();
+await releaseOnTypeFormattingOracle();
+await releaseBoundaryInterpolationOracle();
 console.log(JSON.stringify({
 	target,
 	artifactSha256: actualSha,

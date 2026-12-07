@@ -1,0 +1,4 @@
+# Unified-diff empty context lines contain a required single-space marker.
+# patch-format.mjs separately rejects trailing whitespace in added source lines.
+patches/phase-b-versioned-target.patch whitespace=-blank-at-eol
+grammar-inputs/attributes.patch whitespace=-blank-at-eol
