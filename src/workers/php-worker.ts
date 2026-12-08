@@ -9,16 +9,16 @@ import {
 } from '../php-wasm/php';
 
 const phpWasmLoaderUrls = import.meta.glob('../wasm-assets/php-*.js', {
-	eager: true,
 	query: '?url',
 	import: 'default',
-}) as Record<string, string>;
+}) as Record<string, () => Promise<string>>;
 
 async function loadPHPLoaderModule(v: Version): Promise<PHPLoaderModule> {
-	const url = phpWasmLoaderUrls[`../wasm-assets/php-${v}.js`];
-	if (!url) {
+	const loadUrl = phpWasmLoaderUrls[`../wasm-assets/php-${v}.js`];
+	if (!loadUrl) {
 		throw Error(`PHP ${v} assets not found.`);
 	}
+	const url = await loadUrl();
 	return import(/* @vite-ignore */ url) as Promise<PHPLoaderModule>;
 }
 

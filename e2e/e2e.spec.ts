@@ -546,6 +546,70 @@ test.describe('auto complete URL state', () => {
   });
 });
 
+test('loads only the selected PHP execution loader', async ({page}, testInfo) => {
+  const requestedLoaderVersions: string[] = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    const match = url.pathname.match(/\/src\/wasm-assets\/php-(\d+\.\d+)\.js$/);
+    if (match && url.searchParams.has('url')) requestedLoaderVersions.push(match[1]);
+  });
+  const code = lzString.compressToEncodedURIComponent('<?php echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION . ":" . (1+1);');
+  await page.goto(`${PAGE}/?v=7.2&c=${code}&f=console&ac=0`);
+  await expect(page.getByTestId('preview-console')).toHaveText('7.2:2');
+  await testInfo.attach('execution-loader-requests', {body: JSON.stringify({url: page.url(), requestedLoaderVersions}), contentType: 'application/json'});
+  // A production bundle has no URL-module requests. Source mode must not import
+  // URL modules for versions that this page never selected.
+  expect(requestedLoaderVersions.filter(version => version !== '7.2')).toEqual([]);
+});
+
+test('switches versions while the previous execution WASM is still loading', async ({page, context}, testInfo) => {
+  const previousURL = new URL('/php-7.2.wasm', PAGE);
+  let releasePrevious!: () => void;
+  const released = new Promise<void>(resolve => { releasePrevious = resolve; });
+  let previousWorkerSeen = false;
+  let previousWorkerClosed = false;
+  let previousRouteReleased = false;
+  page.on('worker', worker => {
+    if (!previousWorkerSeen && new URL(worker.url()).pathname.includes('php-worker')) {
+      previousWorkerSeen = true;
+      worker.once('close', () => { previousWorkerClosed = true; });
+    }
+  });
+  await context.route(url => url.origin === previousURL.origin && url.pathname === previousURL.pathname, async route => {
+    await released;
+    await route.continue().catch(() => { /* The old Worker may already be terminated. */ });
+    previousRouteReleased = true;
+  });
+  try {
+    // Begin with an empty PHP document, as in the original natural-input case.
+    // Arm the request observer only after navigation/editor setup; the 5s display
+    // assertion below still includes the new version's download and initialization.
+    await page.goto(`${PAGE}/?v=7.2&c=DwfgUEA&f=console&ac=0`);
+    const editor = page.getByRole('code');
+    await editor.click();
+    await expect(editor.locator('.editor-scrollable[role="presentation"]')).toHaveText('<?');
+    const previousRequest = page.waitForRequest(request => {
+      const url = new URL(request.url());
+      return url.origin === previousURL.origin && url.pathname === previousURL.pathname;
+    }, {timeout: 5000});
+    await page.keyboard.type(' echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;');
+    await previousRequest;
+    await expect(page.getByTestId('preview-console')).not.toBeVisible();
+    await page.locator('#select-input-php').fill('8.5');
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('preview-console')).toHaveText('8.5');
+    releasePrevious();
+    // Worker termination has a public close event. A request in a terminated
+    // Worker need not emit requestfinished/requestfailed to the page context.
+    await expect.poll(() => ({seen: previousWorkerSeen, closed: previousWorkerClosed, released: previousRouteReleased})).toEqual({seen: true, closed: true, released: true});
+    await expect(page.getByTestId('preview-console')).toHaveText('8.5');
+    await expect(page).toHaveURL(/[?&]v=8\.5(?:&|$)/);
+  } finally {
+    releasePrevious();
+    await testInfo.attach('execution-worker-generation', {body: JSON.stringify({url: page.url(), previousWorkerSeen, previousWorkerClosed, previousRouteReleased, displayed: await page.getByTestId('preview-console').allTextContents()}), contentType: 'application/json'});
+  }
+});
+
 test.describe('select version', () => {
   // Run different versions in parallel
   test.describe.configure({ mode: 'parallel' });
