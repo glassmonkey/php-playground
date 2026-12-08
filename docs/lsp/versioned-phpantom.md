@@ -82,6 +82,7 @@ review には grouped import の自然入力6ケース、明示要求の補助2�
 検証器は `build/phpantom-release-evidence/` に source/head/build の hash、
 開始、個別結果、終了と実際の exit code を排他的に保存する。
 1子プロセスは180秒、全体は420秒を上限とし、自動再試行しない。
+reviewの54件は既存の名前付きfamilyごとに実行し、固定した54件の名前とfamilyの対応を照合する。件数だけが同じでも、欠落・重複・別familyのケース・余分なケース・失敗・不正fixture・子プロセスの非0終了を成功にしない。各familyの180秒と親全体の420秒を維持し、54件を一つの180秒childに収める以前の構成とは区別する。UI表示の5秒や各ケースの期待値・待機条件は変更しない。
 `PHPANTOM_RELEASE_BUILD` と `PHPANTOM_RELEASE_OUT` で入力と証拠の保存先を指定できる。
 `PLAYWRIGHT_BASE_URL` を指定した場合は既存 preview を使い、そのプロセスを停止しない。
 局所診断の `PHPANTOM_RELEASE_PHASE=matrix|review|semantics` は実行範囲を記録する。

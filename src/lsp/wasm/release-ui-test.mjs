@@ -19,6 +19,11 @@ import {
 	hashFile,
 } from './ui-process.mjs';
 
+import {
+	requiredReviewFamilies,
+	validateReviewResults,
+} from './ui-review-contracts.mjs';
+
 const root = resolve(import.meta.dirname, '../../..');
 const directory = resolve(
 	root,
@@ -74,6 +79,9 @@ const sources = [
 	'src/lsp/wasm/ui-observation.mjs',
 	'src/lsp/wasm/ui-contracts.mjs',
 	'src/lsp/wasm/ui-process.mjs',
+	'src/lsp/wasm/ui-review-contracts.mjs',
+	'src/lsp/wasm/ui-review-contracts.spec.mjs',
+	'src/workers/php-worker.ts',
 	'src/lsp/wasm/release-ui-test.mjs',
 	'assets/lsp/phpantom/manifest.json',
 	'.github/workflows/playwright.yml',
@@ -186,6 +194,7 @@ async function run(name, args, env, expected) {
 	await save(`${name}.EXIT.json`, terminal);
 	results.push(terminal);
 	console.log(JSON.stringify(terminal));
+	return { ...terminal, result };
 }
 try {
 	start = await captureSource(root, directory);
@@ -276,13 +285,27 @@ try {
 			},
 			26
 		);
-	if (phase === 'all' || phase === 'review')
-		await run(
-			'review',
-			['src/lsp/wasm/review-ui-test.mjs'],
-			{ PHPANTOM_REVIEW_CASE: 'all' },
-			54
-		);
+	if (phase === 'all' || phase === 'review') {
+		const reviews = [];
+		for (const [selection, names] of Object.entries(
+			requiredReviewFamilies
+		)) {
+			const record = await run(
+				`review-${selection}`,
+				['src/lsp/wasm/review-ui-test.mjs'],
+				{ PHPANTOM_REVIEW_CASE: selection },
+				names.length
+			);
+			reviews.push({ selection, ...record });
+		}
+		// Counts alone cannot detect replacement or duplication of a required case.
+		const summary = validateReviewResults(reviews);
+		await save('review.aggregate.json', {
+			summary,
+			selections: reviews.map((record) => record.selection),
+			cases: reviews.flatMap((record) => record.result.cases),
+		});
+	}
 	if (phase === 'all' || phase === 'enter') {
 		await run(
 			'enter',

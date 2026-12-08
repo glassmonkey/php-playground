@@ -313,7 +313,11 @@ describe('UI runner public contracts', () => {
 			module = join(repo, 'src/lsp/wasm'),
 			output = join(directory, 'journal');
 		await mkdir(module, { recursive: true });
-		for (const name of ['release-ui-test.mjs', 'ui-process.mjs'])
+		for (const name of [
+			'release-ui-test.mjs',
+			'ui-process.mjs',
+			'ui-review-contracts.mjs',
+		])
 			await writeFile(
 				join(module, name),
 				await readFile(resolve(import.meta.dirname, name))
@@ -421,6 +425,9 @@ describe('UI runner public contracts', () => {
 			'src/lsp/wasm/ui-observation.mjs',
 			'src/lsp/wasm/ui-contracts.mjs',
 			'src/lsp/wasm/ui-process.mjs',
+			'src/lsp/wasm/ui-review-contracts.mjs',
+			'src/lsp/wasm/ui-review-contracts.spec.mjs',
+			'src/workers/php-worker.ts',
 			'src/lsp/wasm/ui-harness.spec.mjs',
 			'src/lsp/wasm/release-ui-test.mjs',
 			'assets/lsp/phpantom/manifest.json',
