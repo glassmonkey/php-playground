@@ -570,7 +570,7 @@ test('switches versions while the previous execution WASM is still loading', asy
   let previousWorkerClosed = false;
   let previousRouteReleased = false;
   page.on('worker', worker => {
-    if (!previousWorkerSeen && new URL(worker.url()).pathname.includes('php-worker')) {
+    if (!previousWorkerSeen && new URL(worker.url(), page.url()).pathname.includes('php-worker')) {
       previousWorkerSeen = true;
       worker.once('close', () => { previousWorkerClosed = true; });
     }
