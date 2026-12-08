@@ -13,7 +13,7 @@ import {
 	tutorialVersions,
 } from '../src/tutorial/config';
 
-const PAGE = 'http://127.0.0.1:8888';
+const PAGE = (process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:8888').replace(/\/$/, '');
 const experimentOutputBaseline = JSON.parse(
 	readFileSync(
 		'src/tutorial/authoring/fixtures/experiment-outputs.json',

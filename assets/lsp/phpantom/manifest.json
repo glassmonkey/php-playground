@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "buildIdentity": "49b9a751-release-5e1e498e",
+  "source": {
+    "name": "phpantom_lsp",
+    "repository": "https://github.com/PHPantom-dev/phpantom_lsp",
+    "commit": "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/PHPantom-dev/phpantom_lsp/blob/49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668/LICENSE"
+  },
+  "stubs": {
+    "name": "JetBrains phpstorm-stubs",
+    "repository": "https://github.com/JetBrains/phpstorm-stubs",
+    "commit": "2049ca3cfa1feabf52db074108fe776a5713cf02",
+    "archiveSha256": "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7",
+    "license": "Apache-2.0",
+    "attribution": "Includes PHP manual material under CC BY 3.0.",
+    "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+    "attributionUrl": "https://github.com/JetBrains/phpstorm-stubs/blob/2049ca3cfa1feabf52db074108fe776a5713cf02/README.md#license"
+  },
+  "artifacts": {
+    "5.6": {
+      "url": "/lsp/phpantom/php-5.6.wasm",
+      "bytes": 19915106,
+      "sha256": "b9e55b7c799e12e53cf5eb74cfbf1da5d4ae38a6be0c47731a6c33ceee6bbf21",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "e5ca95cfb6547c397bf1bd206e4bd27a8f958e18bb5b21135ad89b86f2dcef34",
+      "candidateProvenanceSha256": "bef5992b3dada4ca074d26880573f8c64ebc3e992ef686993645e3d1956649d8"
+    },
+    "7.0": {
+      "url": "/lsp/phpantom/php-7.0.wasm",
+      "bytes": 19915106,
+      "sha256": "01f0e1e7b03f86b7b53e4bc97913ce3f588a7c908b42837c0014e72f65f54c8f",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "706cae18c88f61f1b22fa22218977595d67dfb5eb64b0f7197845d894a1d4769",
+      "candidateProvenanceSha256": "f6642b25816645177406caa3a1fd35244c48df65026f4af8693c1706859705ae"
+    },
+    "7.1": {
+      "url": "/lsp/phpantom/php-7.1.wasm",
+      "bytes": 19915106,
+      "sha256": "d9a56cd105271051c9e9d1f00538196c8aa632010578f31f6f77a5d76f5dc6f1",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "7c3d8381589de9b1e23e37a5d04af9d938439a447b27cb26eceaacad62655414",
+      "candidateProvenanceSha256": "4f3589c9bd038a68ac18b710a42b8ecee4b623f94f5b398ab057e287852d54c2"
+    },
+    "7.2": {
+      "url": "/lsp/phpantom/php-7.2.wasm",
+      "bytes": 19915106,
+      "sha256": "d35972612695c2cef4fbc40e5251c296b1dfe0f4f6131d8d2a0cf8d3f4d1a9de",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "1887185db2ea93af61f9c622917a96184f8dc76db2588b9ff9e90a4e7529db1c",
+      "candidateProvenanceSha256": "25c307fdd934802fea5821b7520de2c399ed2836cfd50de98261172e087170ea"
+    },
+    "7.3": {
+      "url": "/lsp/phpantom/php-7.3.wasm",
+      "bytes": 19915106,
+      "sha256": "e41d0b43fef26ad5a8c31724ed60e085e3cf2f0e19d2a383e530057e1987c24c",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "b7ecc22c029c9238f62beffbfe37400c6d7c2e8cae34f3279c56a3262a638c64",
+      "candidateProvenanceSha256": "7b743521295110d7f53843fd845e84c08348b748101a7df44d097df95588a0f3"
+    },
+    "7.4": {
+      "url": "/lsp/phpantom/php-7.4.wasm",
+      "bytes": 19915106,
+      "sha256": "b863c1c214460ca8951712d719f093028b3a4c2b9686cbefc48bc041f5861d44",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "ed235206a31c4f99975ab35588f0047aff44837e370418bb104a697aa18bd262",
+      "candidateProvenanceSha256": "e633f13bb76377ec49482da723008625216983d54de3ed7cf0edf031edec1b8c"
+    },
+    "8.0": {
+      "url": "/lsp/phpantom/php-8.0.wasm",
+      "bytes": 19915106,
+      "sha256": "3457e57b327a02a273b2125b8bc68d5e060d292a41842b29c5bf41b021a18b82",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "b83e36b79d5bda51a75ffab132b350e1634b79c6538505e06127133b9688b0c4",
+      "candidateProvenanceSha256": "0b1e30a7e0d532c8bb450cf5a672a40362be813f346877c40eb2b4d3ac3ab44f"
+    },
+    "8.1": {
+      "url": "/lsp/phpantom/php-8.1.wasm",
+      "bytes": 19915106,
+      "sha256": "816e8458f494184b821d7da7a44c134ae96e7dff4cf7183e3aed281b5e565c06",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "17b83e62d1270dd867b9e55ec0d99418b20801bcf14b751f16e89236188b4712",
+      "candidateProvenanceSha256": "6d6d04f0cf236a1eefb01a9b9b06a4123a01683ef8f9b1ee4bfa34876a9c4e78"
+    },
+    "8.2": {
+      "url": "/lsp/phpantom/php-8.2.wasm",
+      "bytes": 19915106,
+      "sha256": "86ebf371ce07a9c3490b90a532a095372b0203f3515d7a45617b40d49670fae6",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "ee7bd8f26185c7c05ca3f6ed6809688555bb08d6ed407e42c41588dabb23c19e",
+      "candidateProvenanceSha256": "f01202c63ab74f49ab25267a4d8e084c0731994ea251a91e81a59e9d6af7e2d4"
+    },
+    "8.3": {
+      "url": "/lsp/phpantom/php-8.3.wasm",
+      "bytes": 19915106,
+      "sha256": "9a015f062e438c4adc9c5e3d6d20f5e5fe42e0b1b15a587917ed895647ad5944",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "c3f988e8962c38a23c4a023a4da6303d27735334ecdb33226982d9f13a976031",
+      "candidateProvenanceSha256": "3ded23fffca54a2cb464b62e5bd7b10aae42ae495c4a70db20d4756004085c0b"
+    },
+    "8.4": {
+      "url": "/lsp/phpantom/php-8.4.wasm",
+      "bytes": 19915106,
+      "sha256": "959b86f1a531e26b816f6345bf90f06f267a8ada642fd72ec7525e8c027129d9",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "34eb89bd294712c1522476e2f6c819be3e8dd1daa64f437db335881db15b0dc6",
+      "candidateProvenanceSha256": "acc803478ad1f0fdf5a3802c1a6078f75a74a24e2c10b8be5276894650a91393"
+    },
+    "8.5": {
+      "url": "/lsp/phpantom/php-8.5.wasm",
+      "bytes": 19915106,
+      "sha256": "061e93556f1a21546fff6d64439401bd6e0ab7dad3ff061f1fc0ee7726de4b1d",
+      "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+      "provenanceSha256": "d0a9a2d249b8a130271a85649d53f508c1ca5143d12e9afb35c2fc78cb4e7de9",
+      "candidateProvenanceSha256": "388c597e07efc2e9d0b4d5d1206b611bee3cf7a3b2b576eb352dc5fcfda872df"
+    }
+  },
+  "runtimeSourceHead": "be1e180cc1b495c46e34a2f73f559ff6f0b7430e",
+  "candidateBatchIndexSha256": "4d04be34cfca2665e3ffe368bd7373aea0fab99d5370e5fe11d22c5b7ba04663",
+  "thirdParty": {
+    "url": "/lsp/phpantom/third-party/ATTRIBUTIONS.md",
+    "manifestUrl": "/lsp/phpantom/third-party/manifest.json",
+    "manifestSha256": "87aec396a57cafe0287e253757a927fb773e2a64ffc8f1895ada3ee922f0139e",
+    "scope": "known PHPantom/stubs/Mago originals and recorded embedded header index; not complete Rust SBOM"
+  }
+}

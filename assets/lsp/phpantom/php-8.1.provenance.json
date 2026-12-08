@@ -1,0 +1,60 @@
+{
+  "artifact": {
+    "bytes": 19915106,
+    "path": "php-8.1.wasm",
+    "sha256": "816e8458f494184b821d7da7a44c134ae96e7dff4cf7183e3aed281b5e565c06"
+  },
+  "build": {
+    "cargoVersion": "cargo 1.99.0 (5f94df478 2026-08-27)",
+    "command": "CARGO_HOME=/cache CARGO_TARGET_DIR=/out/target PHPANTOM_TARGET_PHP_VERSION=8.1 PHPANTOM_GIT_VERSION=49b9a751-release-5e1e498e cargo rustc --locked --manifest-path /source/phpantom-source/Cargo.toml --lib --crate-type cdylib --profile wasm-release --target wasm32-wasip1",
+    "elapsedSeconds": 80,
+    "finishedUtc": "2026-12-07T17:24:24Z",
+    "rustcVerbose": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: aarch64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+    "startedUtc": "2026-12-07T17:23:03Z",
+    "target": "wasm32-wasip1"
+  },
+  "buildIdentity": "49b9a751-release-5e1e498e",
+  "docker": {
+    "baseImageRef": "rust:1.99.0-bookworm@sha256:114c7a4425406451c2866b6aafe69fe29b1b298832db1277d411ac73c82d04d6",
+    "builderImageId": "sha256:a0c3f3b8efcea096b6f4856a9043e00acfe0ca92ca032c5f90cba0ab3c798202",
+    "builderImageRef": "phpantom-runtime-builder:0.11.1-rust1.99.0-phase-b",
+    "context": "default",
+    "endpoint": "unix:///var/run/docker.sock",
+    "platform": "linux/arm64",
+    "serverVersion": "29.5.3"
+  },
+  "grammarInputs": {
+    "archiveSha256": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
+    "magoVersion": "1.58.2",
+    "manifestSha256": "41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d",
+    "patchSha256": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
+    "workspaceExpectedSha256": "8dcee2b439abc7a422163029ae8136c89c776f0e1775ce0a4dbc47989fb0a6ff",
+    "workspaceLockSha256": "49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b"
+  },
+  "phase": "B",
+  "phpTarget": "8.1",
+  "schemaVersion": 1,
+  "source": {
+    "appliedFileManifestSha256": "9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135",
+    "appliedPhaseBPatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+    "archiveSha256": "f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d",
+    "cargoLockSha256": "0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d",
+    "commit": "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668",
+    "repository": "PHPantom-dev/phpantom_lsp",
+    "reviewedPhaseADiffSha256": "9ba5fdfbe29fcfacc974611159c6aaf6bcdc15797e0e2a2c6cbf6989ad93f3d9",
+    "reviewedPhaseBBundleSha256": "60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3",
+    "reviewedPhaseBDiffSha256": "e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d"
+  },
+  "stubs": {
+    "archiveSha256": "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7",
+    "commit": "2049ca3cfa1feabf52db074108fe776a5713cf02",
+    "fileCount": 1164,
+    "fullEmbeddedStubs": true,
+    "lockSha256": "f0abad5d6cb5ee4dd8edc69cb13bc960e64d65afd2fa48769a812edf03983198",
+    "mapSha256": "7d8a2e1407330aaf308a69633c445de53c29e0a28327111086afe62e61a6e35c",
+    "outDir": "/out/target/wasm32-wasip1/wasm-release/build/phpantom_lsp-eaeb194c13f1585d/out/stubs/jetbrains/phpstorm-stubs",
+    "repository": "JetBrains/phpstorm-stubs",
+    "resolvedCommitMarker": "2049ca3cfa1feabf52db074108fe776a5713cf02",
+    "treeSha256": "0a613db82eab0bdd7f0de3cb5c04d8495341ff794f3084593cb72e161b91b2c9"
+  }
+}
