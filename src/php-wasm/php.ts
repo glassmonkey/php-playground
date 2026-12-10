@@ -16,6 +16,7 @@ export const versions = [
 	'8.3',
 	'8.4',
 	'8.5',
+	'8.6',
 ] as const;
 
 export type Version = (typeof versions)[number];

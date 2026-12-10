@@ -199,6 +199,24 @@
       "enums": "done",
       "property-hooks": "[New]",
       "string-functions": "[php strings]"
+    },
+    "8.6": {
+      "output": "Hello, Ada!",
+      "variables": "Mina pays float(45)\nfloat(40)\n",
+      "types": "int(3)\nfloat(12.5)\nbool(true)\nstring(8) \"Notebook\"\nNULL\n",
+      "constants": "0.1",
+      "arrays": "11\nLee lives in Osaka.",
+      "operators": "36\nbool(true)\n",
+      "expressions": "30",
+      "conditionals": "Cool\nWeekend",
+      "loops": "- read\n- practice\n- review\n3, 2, 1",
+      "string-functions": "[php strings]",
+      "functions": "Hello, Sam!",
+      "format-full-name": "Ada Lovelace",
+      "classes": "5",
+      "enums": "done",
+      "property-hooks": "[New]",
+      "errors": "The divisor must not be zero."
     }
   }
 }

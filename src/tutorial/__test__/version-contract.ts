@@ -114,6 +114,13 @@ export const versionContract = {
 		lessons: hookLessons,
 		requestFailureFlag: 2,
 	},
+	'8.6': {
+		features: ['enums', 'property-hooks'],
+		conditionals: 'match',
+		division: 'integer',
+		lessons: hookLessons,
+		requestFailureFlag: 2,
+	},
 } satisfies Record<TutorialVersion, VersionExpectation>;
 
 export const versionCases = Object.entries(versionContract) as [

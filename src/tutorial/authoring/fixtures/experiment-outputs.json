@@ -724,6 +724,72 @@
         "uppercase-ascii": "PHP",
         "trim-and-uppercase": "PHP STRINGS"
       }
+    },
+    "8.6": {
+      "output": {
+        "personalized-greeting": "Hello, Mina!",
+        "two-line-welcome": "Hello, Ada!\nWelcome to PHP!"
+      },
+      "variables": {
+        "reassign-price": "float(12.5)\n",
+        "reassign-name": "Mina\nLee"
+      },
+      "types": {
+        "scalar-values": "int(3)\nfloat(12.5)\nbool(true)\nstring(8) \"Notebook\"\nNULL\n",
+        "null-zero": "NULL\nint(0)\n"
+      },
+      "constants": {
+        "currency-constant": "USD",
+        "constant-array": "green"
+      },
+      "arrays": {
+        "nested-address": "Lee lives in Osaka.",
+        "numbered-scores": "8, 10, 9"
+      },
+      "operators": {
+        "subtract-discount": "31",
+        "compare-threshold": "bool(true)\n"
+      },
+      "expressions": {
+        "precedence": "18",
+        "combine-results": "30"
+      },
+      "conditionals": {
+        "match-level": "Start here",
+        "group-match-values": "Weekend"
+      },
+      "loops": {
+        "count-with-for": "1\n2\n3\n",
+        "even-countdown": "4\n2\n"
+      },
+      "string-functions": {
+        "uppercase-ascii": "PHP",
+        "trim-and-uppercase": "PHP STRINGS"
+      },
+      "functions": {
+        "default-greeting": "Hello, Sam!\nWelcome, Mina!",
+        "greet-each-name": "Hello, Sam!\nHello, Mina!\n"
+      },
+      "format-full-name": {
+        "whitespace-first-name": "Hopper",
+        "empty-name-parts": "[]"
+      },
+      "classes": {
+        "two-counters": "5, 14",
+        "reset-counter": "0"
+      },
+      "enums": {
+        "match-enum-cases": "Complete",
+        "list-enum-cases": "todo\ndone\n"
+      },
+      "property-hooks": {
+        "prefix-on-set": "Label: New",
+        "bracket-on-get": "[New]"
+      },
+      "errors": {
+        "successful-division": "4",
+        "finally-message": "The divisor must not be zero.\nDone."
+      }
     }
   }
 }

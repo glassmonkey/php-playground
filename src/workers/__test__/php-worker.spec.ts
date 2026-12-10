@@ -265,8 +265,11 @@ const scripts: Script[] = [
 		// an empty output.
 		code: `echo '[' . implode(',', get_loaded_extensions(true)) . ']';`,
 		want: '[]',
-		// PHP 8.5 always builds OPcache in.
-		wantByVersion: { '8.5': '[Zend OPcache]' },
+		// PHP 8.5 and 8.6 always build OPcache in.
+		wantByVersion: {
+			'8.5': '[Zend OPcache]',
+			'8.6': '[Zend OPcache]',
+		},
 	},
 ];
 

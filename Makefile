@@ -4,7 +4,7 @@ PHP_VERSION := 8.2
 PHP_IMAGE := php-wasm:$(PHP_VERSION)
 
 DIST_DIR := $(PWD)/dist
-PHP_VERSIONS := 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5
+PHP_VERSIONS := 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
 
 # PHP_VERSIONS is ascending, so its last entry is the maximum.
 PHPANTOM_TARGET_VERSION ?= $(lastword $(PHP_VERSIONS))
