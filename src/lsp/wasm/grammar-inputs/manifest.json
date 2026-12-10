@@ -10,7 +10,7 @@
     "attributes.patch": "17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4",
     "mago-syntax-1.58.2.crate": "d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8",
     "mago.expected.json": "05d395c6f2b729171b7a0fbb7bdef36e9ac1f9b5f1605f70a281add748ddbb1a",
-    "native-probe.expected.json": "bf901e233983d4c46cf7d185e5cb485100aa684c2132b30ae6a8d8e6c0b00697",
+    "native-probe.expected.json": "90686e30cdd21808a421968f7fccefb1461843f1a25b6797ef702eedd11f37db",
     "workspace.py": "ea5a898f645be1be98583fd41783e5418f3ef5cec7eca89070e253572a2f4dc4"
   },
   "scope": "Fixed Mago 1.58.2 archive with attribute grammar setting and three document-string opener matchers in a private build workspace; separately freezes the project native-probe fixture and test tree; no registry/cache rewrite or dependency upgrade."

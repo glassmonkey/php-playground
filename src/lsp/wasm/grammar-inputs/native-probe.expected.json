@@ -275,7 +275,7 @@
   },
   "tests/native_import_edits.rs": {
     "type": "file",
-    "sha256": "ff382ff1dcede7c05d64bcbb7b4a22302ca9a3c8d02a4cffa18218c0366b49d9"
+    "sha256": "b93daaea036d68bb5264c21211f3d5516e44fe40fe4af26c813eb7cf424d83fc"
   },
   "tests/native_language_completion.rs": {
     "type": "file",
@@ -283,7 +283,7 @@
   },
   "tests/native_php86.rs": {
     "type": "file",
-    "sha256": "0fe73453a0599ab9abb2bec5600f23b81949d1234572fcb4d92068ad4bd31c5f"
+    "sha256": "decdcb6afb6b41c6002260bebb92e9d091f14b20b44faf30006da06cd7fbfb79"
   },
   "tests/native_multiline_key.rs": {
     "type": "file",
@@ -315,7 +315,7 @@
   },
   "tests/native_variable_alias.rs": {
     "type": "file",
-    "sha256": "02a56a579a7eb2aaeb63a0163dc945b3c209116326babff50df992091d3aee43"
+    "sha256": "584655bebc9e0f49d2ae929756bf0ed51aee48cf5d8b091c50bc0983594a6608"
   },
   "tests/native_versioned_embedded.rs": {
     "type": "file",

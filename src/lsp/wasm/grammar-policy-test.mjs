@@ -11,7 +11,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const provenancePath=path.resolve(process.argv[2]);
 const provenance=JSON.parse(await readFile(provenancePath));
 const grammarBytes=await readFile(path.join(root,'grammar-inputs/manifest.json'));
-assert.equal(sha(grammarBytes),'47f8e384bc39aff7b6e28986eb674b080f55d25b307784b4b00fe7281d693e8d');
+assert.equal(sha(grammarBytes),'2912a82a9659cdeffcf186b0a44fe92da60036851dd6cde6748ed9908581dfc0');
 const grammar=JSON.parse(grammarBytes);
 assert.equal(provenance.phase,'B');
 assert.equal(sha(await readFile(path.join(root,'patches/phase-b-versioned-target.patch'))),grammar.runtimePatchSHA);
