@@ -5,7 +5,14 @@ import {
 } from '../phpantom/artifact-registry';
 import { phpVersionInitializationError } from '../phpantom/php-version.mjs';
 
-const approvedArtifacts = [
+const approvedArtifacts: Array<{
+	version: string;
+	sha: string;
+	sourcePatch: string;
+	provenance: string;
+	bytes?: number;
+	buildIdentity?: string;
+}> = [
 	{
 		version: '5.6',
 		sha: 'b9e55b7c799e12e53cf5eb74cfbf1da5d4ae38a6be0c47731a6c33ceee6bbf21',
@@ -102,6 +109,16 @@ const approvedArtifacts = [
 		provenance:
 			'd0a9a2d249b8a130271a85649d53f508c1ca5143d12e9afb35c2fc78cb4e7de9',
 	},
+	{
+		version: '8.6',
+		sha: 'ed1d24df2e7932db27c88aa3ae7ddebf34019d60fe60cc662f86bd36bac97769',
+		sourcePatch:
+			'f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756',
+		provenance:
+			'e36291b507d52a5b7d7543f9dbb92104c457ec2a7282c8228dbd7e69f960af29',
+		bytes: 19_915_106,
+		buildIdentity: '49b9a751-release-f51a9e1b',
+	},
 ];
 
 describe('reviewed PHPantom preview artifact registry', () => {
@@ -114,8 +131,9 @@ describe('reviewed PHPantom preview artifact registry', () => {
 				phpVersion: expected.version,
 				url: `/lsp/phpantom/php-${expected.version}.wasm`,
 				sha256: expected.sha,
-				bytes: 19_915_106,
-				buildIdentity: '49b9a751-release-5e1e498e',
+				bytes: expected.bytes ?? 19_915_106,
+				buildIdentity:
+					expected.buildIdentity ?? '49b9a751-release-5e1e498e',
 				sourceCommit: '49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668',
 				sourcePatchSha256: expected.sourcePatch,
 				provenanceSha256: expected.provenance,
@@ -151,7 +169,7 @@ describe('reviewed PHPantom preview artifact registry', () => {
 		).toBe(
 			'initializationOptions.phpVersion must be a string such as "8.2".'
 		);
-		for (const version of ['8.6', '9.0']) {
+		for (const version of ['9.0']) {
 			expect(
 				phpVersionInitializationError(
 					{ phpVersion: version },
