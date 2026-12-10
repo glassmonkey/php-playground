@@ -311,7 +311,11 @@ RUN /root/copy-lib.sh lib-libz && \
         /root/replace.sh 's/pharcmd_install=install-pharcmd/pharcmd_install=/g' /root/php-src/configure
 
 # The Web SAPI does not include PHP CLI or terminal libraries.
-RUN echo -n ' --disable-cli ' >> /root/.php-configure-flags
+# PHP 8.6 configure rejects --disable-cli when --enable-embed is set.
+RUN case "$PHP_VERSION" in \
+        8.6|8.6.*) ;; \
+        *) echo -n ' --disable-cli ' >> /root/.php-configure-flags ;; \
+    esac
 
 # Add Libxml2
 COPY --from=emscripten-libxml /root/lib /root/lib-libxml

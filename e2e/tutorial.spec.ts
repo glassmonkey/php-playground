@@ -575,6 +575,7 @@ test.describe('lesson drafts and execution', () => {
 
 		await expect(modeSwitch).toBeChecked();
 		await expect(tutorialVersionSelect.locator('option')).toHaveText([
+			'PHP 8.6',
 			'PHP 8.5',
 			'PHP 8.4',
 			'PHP 8.3',

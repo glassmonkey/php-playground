@@ -3,7 +3,6 @@ import {
 	reviewedArtifactFor,
 	reviewedPhpVersions,
 } from '../phpantom/artifact-registry';
-import { versions } from '../../php-wasm/php';
 import { phpVersionInitializationError } from '../phpantom/php-version.mjs';
 
 const approvedArtifacts = [
@@ -107,7 +106,9 @@ const approvedArtifacts = [
 
 describe('reviewed PHPantom preview artifact registry', () => {
 	it('binds every supported PHP target to its exact batch-gated artifact and source provenance', () => {
-		expect(reviewedPhpVersions()).toEqual(versions);
+		expect(reviewedPhpVersions()).toEqual(
+			approvedArtifacts.map(({ version }) => version)
+		);
 		for (const expected of approvedArtifacts) {
 			expect(reviewedArtifactFor(expected.version)).toEqual({
 				phpVersion: expected.version,
@@ -130,8 +131,8 @@ describe('reviewed PHPantom preview artifact registry', () => {
 		expect(reviewedArtifactFor(undefined)).toBeUndefined();
 	});
 
-	it('accepts every app target and preserves missing, malformed, and unknown version errors', () => {
-		for (const version of versions) {
+	it('accepts every reviewed target and preserves missing, malformed, and unsupported version errors', () => {
+		for (const version of reviewedPhpVersions()) {
 			expect(
 				phpVersionInitializationError(
 					{ phpVersion: version },
@@ -150,11 +151,13 @@ describe('reviewed PHPantom preview artifact registry', () => {
 		).toBe(
 			'initializationOptions.phpVersion must be a string such as "8.2".'
 		);
-		expect(
-			phpVersionInitializationError(
-				{ phpVersion: '9.0' },
-				reviewedPhpVersions()
-			)
-		).toContain('received 9.0');
+		for (const version of ['8.6', '9.0']) {
+			expect(
+				phpVersionInitializationError(
+					{ phpVersion: version },
+					reviewedPhpVersions()
+				)
+			).toContain(`received ${version}`);
+		}
 	});
 });
