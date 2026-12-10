@@ -6,13 +6,13 @@ base_image_ref='rust:1.99.0-bookworm@sha256:114c7a4425406451c2866b6aafe69fe29b1b
 build_mode="${1:-artifact}"
 php_target="${2:-}"
 if [[ "$build_mode" != artifact && "$build_mode" != native-test ]]; then
-	printf 'Usage: %s artifact <5.6|7.0-7.4|8.0-8.5> | native-test\n' "$0" >&2
+	printf 'Usage: %s artifact <5.6|7.0-7.4|8.0-8.6> | native-test\n' "$0" >&2
 	exit 2
 fi
 if [[ "$build_mode" == artifact ]]; then
 	case "$php_target" in
-		5.6|7.0|7.1|7.2|7.3|7.4|8.0|8.1|8.2|8.3|8.4|8.5) ;;
-		*) printf 'Choose a PHP target from 5.6, 7.0-7.4, or 8.0-8.5.\n' >&2; exit 2 ;;
+		5.6|7.0|7.1|7.2|7.3|7.4|8.0|8.1|8.2|8.3|8.4|8.5|8.6) ;;
+		*) printf 'Choose a PHP target from 5.6, 7.0-7.4, or 8.0-8.6.\n' >&2; exit 2 ;;
 	esac
 elif [[ -n "$php_target" ]]; then
 	printf 'native-test does not accept a PHP target.\n' >&2
@@ -164,8 +164,8 @@ assert "--target wasm32-wasip1" in manifest["build"]["command"]
 assert manifest["source"]["commit"] == "49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668"
 assert manifest["source"]["archiveSha256"] == "f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d"
 assert manifest["source"]["cargoLockSha256"] == "0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d"
-assert manifest["source"]["appliedPhaseBPatchSha256"] == "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89"
-assert manifest["source"]["appliedFileManifestSha256"] == "9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135"
+assert manifest["source"]["appliedPhaseBPatchSha256"] == "f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756"
+assert manifest["source"]["appliedFileManifestSha256"] == "8bb5bbdb5cadeb0dfde4806804703fbeeea89537f156a88af807c8b7614b304f"
 assert manifest["stubs"]["commit"] == "2049ca3cfa1feabf52db074108fe776a5713cf02"
 assert manifest["stubs"]["resolvedCommitMarker"] == manifest["stubs"]["commit"]
 assert manifest["stubs"]["archiveSha256"] == "3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5ca6dcb7"

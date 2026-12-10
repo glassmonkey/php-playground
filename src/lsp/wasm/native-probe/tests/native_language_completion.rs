@@ -1,7 +1,7 @@
 use phpantom_lsp::{Backend, types::PhpVersion};
 use tower_lsp_server::{LanguageServer, gen_lsp_types::*};
 
-const TARGETS: [(u8, u8); 12] = [
+const TARGETS: [(u8, u8); 13] = [
     (5, 6),
     (7, 0),
     (7, 1),
@@ -14,6 +14,7 @@ const TARGETS: [(u8, u8); 12] = [
     (8, 3),
     (8, 4),
     (8, 5),
+    (8, 6),
 ];
 
 #[tokio::test]

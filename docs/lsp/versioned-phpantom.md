@@ -58,8 +58,8 @@ are checked by natural typing.
 
 必須の Playwright workflow は、通常の E2E に加えて
 `node src/lsp/wasm/release-ui-test.mjs` を実行する。production build を専用の
-preview で開き、PHP 8.0・8.3・8.5 の26ケースと review の54ケースを確認する。
-元の全12版101ケースは残してあり、この部分集合を全版の保証とは扱わない。
+preview で開き、PHP 8.0・8.3・8.5・8.6 の34ケースと review の54ケースを確認する。
+全13版109ケースのマトリクスは残してあり、この部分集合を全版の保証とは扱わない。
 名前付き引数のケースは明示的な補完要求であり、通常の自然入力の証拠と区別する。
 
 hover と signature は RPC の内容だけでなく、可視 widget の本文にも

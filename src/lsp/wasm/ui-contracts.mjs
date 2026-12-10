@@ -12,6 +12,7 @@ export const expectedPhpTargets = Object.freeze([
 	'8.3',
 	'8.4',
 	'8.5',
+	'8.6',
 ]);
 export function parseMatrixManifest(text) {
 	const parsed = JSON.parse(text);
@@ -71,7 +72,7 @@ export function validateMatrixInputs(batch, selection) {
 export function expectedStrrchrSignature(version) {
 	if (!expectedPhpTargets.includes(version))
 		throw new Error('Unexpected signature target');
-	const newer = ['8.3', '8.4', '8.5'].includes(version);
+	const newer = ['8.3', '8.4', '8.5', '8.6'].includes(version);
 	return {
 		functionName: 'strrchr',
 		signatures: [

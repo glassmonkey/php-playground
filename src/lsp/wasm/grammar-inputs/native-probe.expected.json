@@ -91,15 +91,15 @@
   },
   "tests/fixtures/import-edits.tsv": {
     "type": "file",
-    "sha256": "12243da6b921681ff5d56d9d67e8c693077bc4c01f8ce988abcc61a09f1bb705"
+    "sha256": "a55cfd760ef3a6623b579046cf1cbc2aab56b7c2948b44f0a297a6ad3e22b91f"
   },
   "tests/fixtures/language-completion.tsv": {
     "type": "file",
-    "sha256": "71667560e083545c84fbffacd1f1d5a990f024a58f39d3bd2a529852fc8b4156"
+    "sha256": "f4e0d7b0b225d4b4d506f56d194bd979bef8944ca35b9cec76619cc7e8bcb901"
   },
   "tests/fixtures/minimum-availability.tsv": {
     "type": "file",
-    "sha256": "f1bb1014b804a3285db7e485c8e7e6be208c70e3817b79382cc738764d23e5ee"
+    "sha256": "dea4681b61a183b01ccbc1f84a4ab313873a0d3071f45ad5e40e4a4a6fdd9f0f"
   },
   "tests/fixtures/multiline-key-boundary.tsv": {
     "type": "file",
@@ -231,7 +231,7 @@
   },
   "tests/fixtures/variable-alias.tsv": {
     "type": "file",
-    "sha256": "1011bc2f517a2217e1361c6eee0a23c281535ed028ce8aa0e1e7a33a002d4a89"
+    "sha256": "376fa849f2fadccd867d71a1f6fd423831cb2ee6ce9e96b5f34270595dad43ae"
   },
   "tests/native_array_closer.rs": {
     "type": "file",
@@ -271,15 +271,19 @@
   },
   "tests/native_import_completion.rs": {
     "type": "file",
-    "sha256": "919bbe855c68e327800522ea6fa69ec8e6b4591d8fbeeab4e22d3e897df343ba"
+    "sha256": "0b942279a402784271b323c06a844e56bb5c512d9038bb9c74180d8ac0027d99"
   },
   "tests/native_import_edits.rs": {
     "type": "file",
-    "sha256": "cc9cc6c7b36eafc61cd44f84652e8ccb53e47eed4c053531f1638cedf20f2848"
+    "sha256": "ff382ff1dcede7c05d64bcbb7b4a22302ca9a3c8d02a4cffa18218c0366b49d9"
   },
   "tests/native_language_completion.rs": {
     "type": "file",
-    "sha256": "737c3ea6196d2923c90825b953e27ec4336c6596a2082b2d17dd8699014f4d02"
+    "sha256": "f7bb720fa33f4c9cabe5f0c66d65f2961158323fccbadd6659c7d34dc1b01dff"
+  },
+  "tests/native_php86.rs": {
+    "type": "file",
+    "sha256": "0fe73453a0599ab9abb2bec5600f23b81949d1234572fcb4d92068ad4bd31c5f"
   },
   "tests/native_multiline_key.rs": {
     "type": "file",
@@ -299,11 +303,11 @@
   },
   "tests/native_release_quality.rs": {
     "type": "file",
-    "sha256": "bd632b9fa344732654e8677ba17e21950c12bbd7b042d058263ef0ccabe0757c"
+    "sha256": "36c0e5134b5c4339f40a4c8966d344db7827629a0041f6d4d4d43e75d4204c07"
   },
   "tests/native_stub_metadata.rs": {
     "type": "file",
-    "sha256": "5b6664c75947e4a75a3f0ef86257d9ca670b63420ec628b7c95413f9da62af33"
+    "sha256": "230a840b9582553ac3dedfb23c3d164ad33776ca4ea92aef10385a5c9c0b91dc"
   },
   "tests/native_unquoted_key.rs": {
     "type": "file",
@@ -311,7 +315,7 @@
   },
   "tests/native_variable_alias.rs": {
     "type": "file",
-    "sha256": "6cb25182167a5a0e51dc064848b1204a5804a628cec5aa928ab88b08fc7e6a07"
+    "sha256": "02a56a579a7eb2aaeb63a0163dc945b3c209116326babff50df992091d3aee43"
   },
   "tests/native_versioned_embedded.rs": {
     "type": "file",

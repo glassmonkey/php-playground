@@ -1,10 +1,10 @@
 {
-  "completePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
+  "completePatchSha256": "f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756",
   "fileCount": 139,
   "files": [
     {
       "path": "build.rs",
-      "sha256": "7753954e6a13a16ca046859f432e9ce077d25379f47854fe687469ee131a27ed"
+      "sha256": "f0c28f3272f71221d17402e370912db32760c20fa365e7cc2aa20c88ec0047f3"
     },
     {
       "path": "build_support/grammar-opener-cases.json",

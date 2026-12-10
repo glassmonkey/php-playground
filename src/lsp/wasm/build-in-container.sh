@@ -11,11 +11,11 @@ expected_stubs_sha256='3ef62542d2f77ad30c7dab7dfa726e57e86dd5e3403780294119cf4f5
 phase_a_patch_sha256='9ba5fdfbe29fcfacc974611159c6aaf6bcdc15797e0e2a2c6cbf6989ad93f3d9'
 reviewed_phase_b_diff_sha256='e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d'
 phase_b_bundle_sha256='60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3'
-phase_b_patch_sha256='5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89'
-phase_b_file_manifest_sha256='9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135'
+phase_b_patch_sha256='f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756'
+phase_b_file_manifest_sha256='8bb5bbdb5cadeb0dfde4806804703fbeeea89537f156a88af807c8b7614b304f'
 patch_file='/opt/phpantom/patches/phase-b-versioned-target.patch'
 file_manifest='/opt/phpantom/patches/phase-b-versioned-target.files.json'
-grammar_input_manifest_sha256='41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d'
+grammar_input_manifest_sha256='47f8e384bc39aff7b6e28986eb674b080f55d25b307784b4b00fe7281d693e8d'
 grammar_tool='/opt/phpantom/grammar-inputs/workspace.py'
 grammar_proof='/output/grammar-workspace.expected.json'
 grammar_expected_sha256=''
@@ -25,7 +25,7 @@ php_target="${2:-}"
 expected_stubs_tree_sha256="${PHPANTOM_EXPECTED_STUBS_TREE_SHA256:-}"
 
 if [[ "$build_mode" != artifact && "$build_mode" != native-test ]]; then
-	printf 'Usage: %s artifact <5.6|7.0-7.4|8.0-8.5> | native-test\n' "$0" >&2
+	printf 'Usage: %s artifact <5.6|7.0-7.4|8.0-8.6> | native-test\n' "$0" >&2
 	exit 2
 fi
 if [[ ! -d /output ]]; then
@@ -38,8 +38,8 @@ if [[ -z "${PHPANTOM_BUILDER_IMAGE_ID:-}" || -z "${PHPANTOM_BUILDER_IMAGE_REF:-}
 fi
 if [[ "$build_mode" == artifact ]]; then
 	case "$php_target" in
-		5.6|7.0|7.1|7.2|7.3|7.4|8.0|8.1|8.2|8.3|8.4|8.5) ;;
-		*) printf 'Choose an explicit target from 5.6, 7.0-7.4, or 8.0-8.5.\n' >&2; exit 2 ;;
+		5.6|7.0|7.1|7.2|7.3|7.4|8.0|8.1|8.2|8.3|8.4|8.5|8.6) ;;
+		*) printf 'Choose an explicit target from 5.6, 7.0-7.4, or 8.0-8.6.\n' >&2; exit 2 ;;
 	esac
 elif [[ -n "$php_target" ]]; then
 	printf 'native-test does not accept a PHP target argument.\n' >&2
@@ -192,7 +192,7 @@ PYRESULT
 	quality_log='/output/native-release-quality.log'
 	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked \
 		--manifest-path "$native_probe/Cargo.toml" \
-		--test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits --test native_attribute_docs --test native_attribute_opaque_docs --test native_document_string_completion --test native_variable_alias --test native_boundary_interpolation --test native_completion_edits --test native_coordinates --test native_constant_binding --test native_position_consumers --test native_array_closer --test native_multiline_key --test native_unquoted_key --test native_html_boundary --test native_on_type_formatting -- --show-output >"$quality_log" 2>&1
+		--test native_php86 --test native_release_quality --test native_language_completion --test native_stub_metadata --test native_import_completion --test native_import_edits --test native_attribute_docs --test native_attribute_opaque_docs --test native_document_string_completion --test native_variable_alias --test native_boundary_interpolation --test native_completion_edits --test native_coordinates --test native_constant_binding --test native_position_consumers --test native_array_closer --test native_multiline_key --test native_unquoted_key --test native_html_boundary --test native_on_type_formatting -- --show-output >"$quality_log" 2>&1
 	protocol_log='/output/native-on-type-protocol.log'
 	PHPANTOM_TARGET_PHP_VERSION=7.4 cargo test --locked -vv --message-format=json \
 		--manifest-path "$source_root/Cargo.toml" --lib lsp_dispatch::on_type_contract_tests \

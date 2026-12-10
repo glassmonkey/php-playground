@@ -248,6 +248,13 @@ try {
 		const initializeResponse = worker.received.find(
 			(message) => message.id === initialize.id
 		);
+		const expectedBuildIdentity =
+			artifact.buildIdentity ?? batch.buildIdentity;
+		requireThat(
+			typeof expectedBuildIdentity === 'string' &&
+				expectedBuildIdentity.length > 0,
+			`artifact ${version} expected build identity is missing`
+		);
 		const artifactIdentity = {
 			version,
 			url: response.url,
@@ -255,7 +262,7 @@ try {
 			bytes: response.bytes,
 			sha256: response.sha256,
 			expectedSha256: artifact.sha256,
-			expectedBuildIdentity: batch.buildIdentity,
+			expectedBuildIdentity,
 			buildIdentity: initializeResponse.result?.serverInfo?.version,
 			workerUrl: worker.url,
 		};
@@ -284,7 +291,7 @@ try {
 			);
 			requireThat(
 				initializeResponse.result?.serverInfo?.version ===
-					batch.buildIdentity,
+					expectedBuildIdentity,
 				'initialize server build identity mismatch'
 			);
 			return artifactIdentity;
@@ -354,7 +361,7 @@ try {
 				1,
 				8,
 				'array_last',
-				version === '8.5'
+				compareVersions(version, '8.5') >= 0
 			)
 		);
 		await recordCase(`${version} named-argument boundary`, () =>
@@ -1047,6 +1054,29 @@ async function userSymbolCase(page, version) {
 			rows.some((row) => row.includes('methodProbe')),
 		`member UI rows missing: ${JSON.stringify(rows)}`
 	);
+	let php86Features;
+	if (version === '8.6') {
+		const partialApplication = await completionCase(
+			page,
+			version,
+			[
+				'<?php',
+				'class LoadedUser { public function displayName(): string { return ""; } }',
+				'function loadUser(int $id, string $locale): LoadedUser { return new LoadedUser(); }',
+				'$factory = loadUser(?, ...);',
+				"$factory(123, 'ja')->",
+			].join('\n'),
+			'd',
+			4,
+			"$factory(123, 'ja')->".length + 1,
+			'displayName',
+			true
+		);
+		const clamp = await completionCase(
+			page, version, '<?php\nclam', 'p', 1, 5, 'clamp', true, true
+		);
+		php86Features = { partialApplication, clamp };
+	}
 	return {
 		version,
 		variable: {
@@ -1060,6 +1090,7 @@ async function userSymbolCase(page, version) {
 			labels,
 			monacoRows: rows,
 		},
+		...(php86Features ? { php86Features } : {}),
 	};
 }
 
