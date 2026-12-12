@@ -12,7 +12,7 @@ async fn scanner_and_lazy_stub_parser_agree_on_scoped_imports_and_opaque_literal
         r#"<?php $x=new class { function member() {} }; $s="function quoted() {}"; $f=function() use ($x) {}; function real() {}"#,
     ];
     for source in fixtures {
-        for (major, minor) in [(7, 4), (8, 0), (8, 4)] {
+        for (major, minor) in [(7, 4), (8, 0), (8, 4), (8, 6)] {
             let backend = Backend::new_headless();
             backend.set_php_version(PhpVersion::new(major, minor));
             // This URI supplies the same embedded-stub provenance used by the production lazy parser.

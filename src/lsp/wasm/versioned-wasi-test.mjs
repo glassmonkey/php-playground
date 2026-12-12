@@ -9,7 +9,7 @@ const manifestPath = process.argv[2];
 assert.ok(manifestPath, 'usage: node versioned-wasi-test.mjs <artifact-provenance.json>');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const target = manifest.phpTarget;
-const supportedTargets = ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5'];
+const supportedTargets = ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6'];
 assert.ok(supportedTargets.includes(target), `unverified target ${target}`);
 assert.equal(manifest.phase, 'B');
 assert.equal(manifest.source?.commit, '49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668');
@@ -17,12 +17,27 @@ const reviewedDiff = manifest.source?.reviewedPhaseBDiffSha256
 	?? manifest.source?.reviewedPatchSha256;
 assert.equal(reviewedDiff,
 	'e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d');
-assert.equal(manifest.source?.appliedPhaseBPatchSha256,
-    '5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89',
-    'current applied PHPantom patch is required before WASM instantiation');
-assert.equal(manifest.source?.appliedFileManifestSha256,
-    '9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135',
-    'current applied file manifest is required before WASM instantiation');
+const priorPublishedSource = {
+	patch: '5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89',
+	fileManifest: '9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135',
+	buildIdentitySuffix: '5e1e498e',
+	targets: [
+		'5.6', '7.0', '7.1', '7.2', '7.3', '7.4',
+		'8.0', '8.1', '8.2', '8.3', '8.4', '8.5',
+	],
+};
+const currentSharedSource = {
+	patch: 'f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756',
+	fileManifest: '8bb5bbdb5cadeb0dfde4806804703fbeeea89537f156a88af807c8b7614b304f',
+	buildIdentitySuffix: 'f51a9e1b',
+	targets: supportedTargets,
+};
+const sourceProfile = [priorPublishedSource, currentSharedSource].find((profile) =>
+	profile.targets.includes(target)
+	&& manifest.source?.appliedPhaseBPatchSha256 === profile.patch
+	&& manifest.source?.appliedFileManifestSha256 === profile.fileManifest);
+assert.ok(sourceProfile,
+	`PHP ${target} must use an exact reviewed Phase B patch and file-manifest pair`);
 assert.equal(manifest.stubs?.commit, '2049ca3cfa1feabf52db074108fe776a5713cf02');
 if (manifest.stubs?.resolvedCommitMarker) {
 	assert.equal(manifest.stubs.resolvedCommitMarker, manifest.stubs.commit,
@@ -33,6 +48,8 @@ if (manifest.stubs?.resolvedCommitMarker) {
 const buildIdentity = manifest.buildIdentity
 	?? manifest.build?.command.match(/PHPANTOM_GIT_VERSION=([^ ]+)/)?.[1];
 assert.ok(buildIdentity, 'provenance must record the exact initialize build identity');
+assert.equal(buildIdentity, `49b9a751-release-${sourceProfile.buildIdentitySuffix}`,
+	'build identity matches the selected reviewed source profile');
 const artifactRecord = manifest.artifact;
 const artifactPath = path.resolve(path.dirname(manifestPath), artifactRecord.path ?? artifactRecord.file);
 const bytes = await readFile(artifactPath);
@@ -157,6 +174,7 @@ function versionedBuiltinAvailability() {
 		['str_c', 'str_contains', targetAtLeast(8, 0)],
 		['array_f', 'array_first', targetAtLeast(8, 5)],
 		['array_l', 'array_last', targetAtLeast(8, 5)],
+		['clamp', 'clamp', targetAtLeast(8, 6)],
 	];
 	for (const [prefix, name, expected] of cases) {
 		const uri = `file:///phase-b/${target}/${name}.php`;
@@ -192,6 +210,56 @@ function namedArgumentFeature() {
 	const present = items.some((item) => item.filterText === 'firstOption');
 	const expected = targetAtLeast(8, 0);
 	check(`${target} named-argument suggestions follow the PHP 8 feature boundary`, present === expected, items);
+}
+
+function php86PartialApplication() {
+	if (!targetAtLeast(8, 6)) return;
+	const uri = `file:///phase-b/${target}/partial-application.php`;
+	const source = [
+		'<?php',
+		'class LoadedUser { public function displayName(): string { return ""; } }',
+		'function loadUser(int $id, string $locale): LoadedUser { return new LoadedUser(); }',
+		'$factory = loadUser(?, ...);',
+		"$factory(123, 'ja')->",
+	].join('\n');
+	open(uri, source);
+	const items = completionItems(completion(uri, source, '->'));
+	check(`${target} ? and ... partial application invocation completes return members`,
+		items.some((item) => item.label?.includes('displayName')), items);
+
+	const hover = request('textDocument/hover', {
+		textDocument: { uri },
+		position: positionAfter(source, '$factory = loadU'),
+	}).result;
+	const pfaHoverText = JSON.stringify(hover?.contents ?? '');
+	check(`${target} hover on the PFA call target shows callable signature and return type`,
+		pfaHoverText.includes('loadUser') && pfaHoverText.includes('LoadedUser'), hover);
+
+
+	const clampUri = `file:///phase-b/${target}/clamp-hover.php`;
+	const clampSource = '<?php\nclamp';
+	open(clampUri, clampSource);
+	const clampItems = completionItems(completion(clampUri, clampSource, 'clam'));
+	const clamp = clampItems.find((item) => item.data?.m === 'clamp'
+		|| item.filterText === 'clamp' || item.label === 'clamp');
+	assert.ok(clamp, `${target} clamp stub is selected by version-aware completion`);
+	const resolved = request('completionItem/resolve', clamp).result;
+	const docs = typeof resolved?.documentation === 'string'
+		? resolved.documentation : resolved?.documentation?.value ?? '';
+	check(`${target} clamp resolve includes the official signature and description`,
+		docs.includes('function clamp(mixed $value, mixed $min, mixed $max): mixed;')
+			&& docs.includes('Restrict a value to a given range'), resolved);
+	const clampHoverUri = `file:///phase-b/${target}/clamp-hover-call.php`;
+	const clampCallSource = '<?php\n$result = clamp(12, 0, 10);';
+	open(clampHoverUri, clampCallSource);
+	const clampHover = request('textDocument/hover', {
+		textDocument: { uri: clampHoverUri },
+		position: positionAfter(clampCallSource, 'cla'),
+	}).result;
+	const clampHoverText = JSON.stringify(clampHover?.contents ?? '');
+	check(`${target} clamp call hover shows the official signature and documentation`,
+		clampHoverText.includes('function clamp(mixed $value, mixed $min, mixed $max): mixed;')
+			&& clampHoverText.includes('Restrict a value to a given range'), clampHover);
 }
 
 function userSymbolsAndBaselineDocs() {
@@ -289,12 +357,12 @@ function strrchrBoundary() {
 async function releaseFamilyOracle() {
     const allRows=(await readFile(new URL('./native-probe/tests/fixtures/minimum-availability.tsv',import.meta.url),'utf8')).split('\n')
         .filter(line=>line && !line.startsWith('#')).map(line=>line.split('\t'));
-    const symbols=[['class','Attribute'],['class','Fiber'],['class','Random\\Randomizer'],['constant','JSON_THROW_ON_ERROR'],['constant','PHP_FLOAT_EPSILON'],['function','array_is_list'],['function','intdiv'],['function','random_bytes'],['function','str_ends_with'],['interface','Throwable'],['member','DateTime::createFromImmutable'],['removed','create_function'],['removed','each'],['removed','get_magic_quotes_gpc']];
-    assert.equal(allRows.length,168,'the independent oracle is exactly 14 symbols by 12 targets');
+    const symbols=[['class','Attribute'],['class','Fiber'],['class','Random\\Randomizer'],['constant','JSON_THROW_ON_ERROR'],['constant','PHP_FLOAT_EPSILON'],['function','array_is_list'],['function','clamp'],['function','intdiv'],['function','random_bytes'],['function','str_ends_with'],['interface','Throwable'],['member','DateTime::createFromImmutable'],['removed','create_function'],['removed','each'],['removed','get_magic_quotes_gpc']];
+    assert.equal(allRows.length,195,'the independent oracle is exactly 15 symbols by 13 targets');
     assert.ok(allRows.every(row=>row.length===6 && ['true','false'].includes(row[3])));
     assert.deepEqual(allRows.map(row=>row.slice(0,3).join(':')).sort(),supportedTargets.flatMap(version=>symbols.map(([family,symbol])=>[version,family,symbol].join(':'))).sort());
     const rows=allRows.filter(row=>row[0]===target);
-    assert.equal(rows.length,14,'the independent minimum oracle has 14 declarations per target');
+    assert.equal(rows.length,15,'the independent minimum oracle has 15 declarations per target');
     for (const [,family,symbol,available,location] of rows) {
         // Fresh engine per case: a previous fixture cannot warm the cold result.
         wasi=new WASI({version:'preview1',args:[],env:{}});
@@ -424,7 +492,7 @@ async function releaseLanguageOracle() {
     assert.equal(new Set(rows.map(row=>row[0])).size,148,'language case IDs must be unique');
     const targetIndex=supportedTargets.indexOf(target);
     for (const [name,label,category,encodedSource,expectedTargets] of rows) {
-        assert.match(expectedTargets,/^[01]{12}$/,'every supported PHP target has an explicit expectation');
+        assert.match(expectedTargets,/^[01]{13}$/,'every supported PHP target has an explicit expectation');
         await freshEngine();
         const uri='file:///release/language.php';
         const source=encodedSource.replaceAll('\\n','\n');
@@ -471,6 +539,7 @@ async function releaseImportEditOracle() {
     assert.equal(rows.length,27,'complete independent accepted-edit inventory');
     assert.equal(new Set(rows.map(row=>row[0])).size,27,'unique edit case IDs');
     const endPosition=text=>{const lines=text.split('\n');return {line:lines.length-1,character:lines.at(-1).length};};
+    const targetIndex=supportedTargets.indexOf(target);
     for (const [name,before,typed,after,newText,expectedDocument,fqn,kind,,availability] of rows) {
         await freshEngine();
         const uri='file:///release/import-edits.php';
@@ -478,8 +547,8 @@ async function releaseImportEditOracle() {
         open(uri,source);
         for (const warm of [false,true]) {
             const items=completionItems(request('textDocument/completion',{textDocument:{uri},position}));
-            assert.match(availability,/^[01]{12}$/,'each target has an explicit independent availability');
-            if (availability[supportedTargets.indexOf(target)]==='0') {
+            assert.match(availability,/^[01]{13}$/,'each target has an explicit independent availability');
+            if (availability[targetIndex]==='0') {
                 check(`${target} group imports unavailable ${name} warm=${warm}`,items.length===0,items);
                 continue;
             }
@@ -1051,10 +1120,10 @@ async function releasePositionConsumerOracle() {
 
 async function releaseVariableAliasOracle() {
     const rows=(await readFile(new URL('./native-probe/tests/fixtures/variable-alias.tsv',import.meta.url),'utf8'))
-        .split('\n').filter(Boolean).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r')));
-    assert.equal(rows.length,36,'complete variable/alias inventory');
-    assert.equal(new Set(rows.map(row=>row[0])).size,36,'unique variable/alias cases');
-    assert.deepEqual(rows.filter(row=>row[0].startsWith('alias-version-')).map(row=>row[13]),['5.6','7.0','7.1','7.2','7.3','7.4','8.0','8.1','8.2','8.3','8.4','8.5'],'independent exact target decisions');
+        .split('\n').filter(row=>row&&!row.startsWith('#')).map(row=>row.split('\t').map(value=>value.replaceAll('\\n','\n').replaceAll('\\r','\r')));
+    assert.equal(rows.length,37,'complete variable/alias inventory');
+    assert.equal(new Set(rows.map(row=>row[0])).size,37,'unique variable/alias cases');
+    assert.deepEqual(rows.filter(row=>row[0].startsWith('alias-version-')).map(row=>row[13]),['5.6','7.0','7.1','7.2','7.3','7.4','8.0','8.1','8.2','8.3','8.4','8.5','8.6'],'independent exact target decisions');
     const selected=rows.filter(row=>row[0].startsWith('alias-version-')?row[13]===target:row[7]==='6'||targetAtLeast(8,0));
     assert.equal(selected.length,targetAtLeast(8,0)?25:13);
     for (const [name,initial,source,line,character,label,identity,kind,start,end,text,wantDoc,, ,present] of selected) {
@@ -1150,6 +1219,7 @@ async function releaseSharedConstantDeclarations() {
 initialize();
 versionedBuiltinAvailability();
 namedArgumentFeature();
+php86PartialApplication();
 strrchrBoundary();
 userSymbolsAndBaselineDocs();
 await releaseInsertionIdentity();

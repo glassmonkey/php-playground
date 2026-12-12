@@ -114,6 +114,15 @@
       "sourcePatchSha256": "5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89",
       "provenanceSha256": "d0a9a2d249b8a130271a85649d53f508c1ca5143d12e9afb35c2fc78cb4e7de9",
       "candidateProvenanceSha256": "388c597e07efc2e9d0b4d5d1206b611bee3cf7a3b2b576eb352dc5fcfda872df"
+    },
+    "8.6": {
+      "url": "/lsp/phpantom/php-8.6.wasm",
+      "bytes": 19915106,
+      "sha256": "ed1d24df2e7932db27c88aa3ae7ddebf34019d60fe60cc662f86bd36bac97769",
+      "sourcePatchSha256": "f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756",
+      "provenanceSha256": "e36291b507d52a5b7d7543f9dbb92104c457ec2a7282c8228dbd7e69f960af29",
+      "candidateProvenanceSha256": "6550a40d83e84395108db5ec11b2ee305473d03b57600a6a55d5b97e50352615",
+      "buildIdentity": "49b9a751-release-f51a9e1b"
     }
   },
   "runtimeSourceHead": "be1e180cc1b495c46e34a2f73f559ff6f0b7430e",

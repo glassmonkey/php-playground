@@ -35,6 +35,7 @@ const targets = [
 	'8.3',
 	'8.4',
 	'8.5',
+	'8.6',
 ];
 function manifest() {
 	return {

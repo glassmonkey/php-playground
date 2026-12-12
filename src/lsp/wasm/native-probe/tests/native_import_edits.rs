@@ -1,6 +1,22 @@
 use phpantom_lsp::{Backend, types::PhpVersion};
 use tower_lsp_server::{LanguageServer, gen_lsp_types::*};
 
+const TARGETS: [(u8, u8); 13] = [
+    (5, 6),
+    (7, 0),
+    (7, 1),
+    (7, 2),
+    (7, 3),
+    (7, 4),
+    (8, 0),
+    (8, 1),
+    (8, 2),
+    (8, 3),
+    (8, 4),
+    (8, 5),
+    (8, 6),
+];
+
 fn position(text: &str) -> Position {
     let lines = text.split('\n').collect::<Vec<_>>();
     Position {
@@ -74,30 +90,14 @@ async fn imports_preserve_selected_identity_after_all_edits() {
     );
     let mut checked = 0;
     // PHP7 migration group-use grammar is the independent availability boundary.
-    for (target_index, (major, minor)) in [
-        (5, 6),
-        (7, 0),
-        (7, 1),
-        (7, 2),
-        (7, 3),
-        (7, 4),
-        (8, 0),
-        (8, 1),
-        (8, 2),
-        (8, 3),
-        (8, 4),
-        (8, 5),
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    for (target_index, (major, minor)) in TARGETS.into_iter().enumerate() {
         for row in &rows {
             let c = row
                 .split('\t')
                 .map(|s| s.replace("\\n", "\n"))
                 .collect::<Vec<_>>();
             assert_eq!(c.len(), 10);
-            assert_eq!(c[9].len(), 12);
+            assert_eq!(c[9].len(), TARGETS.len());
             assert!(c[9].bytes().all(|v| v == b'0' || v == b'1'));
             let source = format!("{}{}{}", c[1], c[2], c[3]);
             let cursor = position(&format!("{}{}", c[1], c[2]));

@@ -1,7 +1,7 @@
 # Versioned PHPantom runtime
 
 The playground selects a PHPantom WASM by the PHP version in the URL. The
-supported targets are PHP 5.6, 7.0–7.4, and 8.0–8.5. Each version has a
+supported targets are PHP 5.6, 7.0–7.4, and 8.0–8.6. Each version has a
 separate file at `assets/lsp/phpantom/php-<version>.wasm`; the Worker requests
 `/lsp/phpantom/php-<version>.wasm?sha256=<expected-hash>`. The client checks
 both byte count and SHA-256 before compiling. Compiled modules are cached by
@@ -37,7 +37,7 @@ registry, including its hash, size, build identity and provenance. Installation
 does not approve new metadata automatically. Use an isolated destination to
 check distribution without replacing the reviewed assets.
 
-To verify the browser build and all 12 selected artifacts:
+To verify the browser build and all 13 selected artifacts:
 
 ```sh
 npm run test:ci
@@ -58,8 +58,8 @@ are checked by natural typing.
 
 必須の Playwright workflow は、通常の E2E に加えて
 `node src/lsp/wasm/release-ui-test.mjs` を実行する。production build を専用の
-preview で開き、PHP 8.0・8.3・8.5 の26ケースと review の54ケースを確認する。
-元の全12版101ケースは残してあり、この部分集合を全版の保証とは扱わない。
+preview で開き、PHP 8.0・8.3・8.5・8.6 の34ケースと review の54ケースを確認する。
+全13版109ケースのマトリクスは残してあり、この部分集合を全版の保証とは扱わない。
 名前付き引数のケースは明示的な補完要求であり、通常の自然入力の証拠と区別する。
 
 hover と signature は RPC の内容だけでなく、可視 widget の本文にも
@@ -97,7 +97,7 @@ CI の retry 後の成功は、初回の失敗原因が修正された証拠と�
 末尾のURL・既定値・OFF・履歴3ケースは、`PHPANTOM_MATRIX_CASES=tail` で
 独立に実行できる。通常ページと末尾ページは同じWorker観測器を使う。
 観測器が元Workerへinitializeとtransferを同一のまま渡すことを、小さい公開経路の試験で確認する。
-manifestはsubsetの選択に関係なく、期待する全12版の集合と照合する。
+manifestはsubsetの選択に関係なく、期待する全13版の集合と照合する。
 重複JSON key、欠落・余分な版、重複・無効な選択は実行前に拒否する。
 
 関数の確定文書とPHP実行文書はfixture内の独立した全文期待値と照合し、コメントや

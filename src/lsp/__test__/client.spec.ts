@@ -1167,7 +1167,7 @@ describe('PHPantom Monaco lifecycle', () => {
 		client.dispose();
 	});
 
-	it('disposes providers on off/8.6 and initializes a fresh PHP 8.5 client when re-enabled', async () => {
+	it('disposes providers on off/unsupported version and initializes a fresh PHP 8.5 client when re-enabled', async () => {
 		const document = testModel();
 		const monaco = testMonaco(document.model);
 		const firstWorker = new TestWorker();
@@ -1219,12 +1219,12 @@ describe('PHPantom Monaco lifecycle', () => {
 				worker: unsupportedWorker as unknown as Worker,
 				model: document.model,
 				monaco: monaco.monaco,
-				phpVersion: '8.6' as Version,
+				phpVersion: '9.0' as Version,
 				onStatus: vi.fn(),
 			})
-		).rejects.toThrow(/received 8\.6/i);
+		).rejects.toThrow(/received 9\.0/i);
 		expect(initializationOptions(unsupportedWorker.sent[0])).toEqual({
-			phpVersion: '8.6',
+			phpVersion: '9.0',
 		});
 		expect(monaco.getActive()).toHaveLength(0);
 		expect(unsupportedWorker.terminated).toBe(true);

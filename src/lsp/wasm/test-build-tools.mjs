@@ -119,36 +119,58 @@ for (const { name, mutate, want } of [
 
 const currentPatch = createHash('sha256').update(readFileSync(path.join(moduleDir, 'patches/phase-b-versioned-target.patch'))).digest('hex');
 const currentFileManifest = createHash('sha256').update(readFileSync(path.join(moduleDir, 'patches/phase-b-versioned-target.files.json'))).digest('hex');
-for (const [field, expectedMessage, current, historical] of [
-    ['appliedPhaseBPatchSha256', 'current applied PHPantom patch is required', currentPatch, '4996a41403b2c570ba3e6a5a67c86bbe2833129c95bca62f19c5e39581a4b31d'],
-    ['appliedFileManifestSha256', 'current applied file manifest is required', currentFileManifest, 'b15beb40bcac3d50ab75f722c874aba5cb93dcab55aa41aef1e54108c6d35598'],
+const priorArtifactPatch = '5e1e498e2420627340a6e2e0959e9383435d95af3b0dcce0f31b42cf91d5db89';
+const priorArtifactFileManifest = '9ad64891620ae7df4075e44f58ca15519e97d280ceb1bccf89023b1c63eda135';
+const sourcePairs = {
+    priorPublished: { patch: priorArtifactPatch, fileManifest: priorArtifactFileManifest, identity: '49b9a751-release-5e1e498e' },
+    currentShared: { patch: currentPatch, fileManifest: currentFileManifest, identity: '49b9a751-release-f51a9e1b' },
+};
+
+for (const { name, target, profile, expectedError, identity, patch, fileManifest, missingSourceField } of [
+    { name: 'preserved PHP 8.5 asset uses its recorded source', target: '8.5', profile: 'priorPublished' },
+    { name: 'newly built PHP 8.5 uses the current shared recipe', target: '8.5', profile: 'currentShared' },
+    { name: 'PHP 8.6 requires the current shared recipe', target: '8.6', profile: 'currentShared' },
+    { name: 'PHP 8.6 rejects the preserved PHP 8.5 recipe', target: '8.6', profile: 'priorPublished', expectedError: /exact reviewed Phase B patch and file-manifest pair/ },
+    { name: 'a mixed historical/current source pair is rejected', target: '8.5', profile: 'priorPublished', fileManifest: currentFileManifest, expectedError: /exact reviewed Phase B patch and file-manifest pair/ },
+    { name: 'an unreviewed source pair is rejected', target: '8.5', profile: 'currentShared', patch: '0'.repeat(64), expectedError: /exact reviewed Phase B patch and file-manifest pair/ },
+    { name: 'missing patch provenance field is rejected', target: '8.5', profile: 'currentShared', missingSourceField: 'appliedPhaseBPatchSha256', expectedError: /exact reviewed Phase B patch and file-manifest pair/ },
+    { name: 'missing file-manifest provenance field is rejected', target: '8.5', profile: 'currentShared', missingSourceField: 'appliedFileManifestSha256', expectedError: /exact reviewed Phase B patch and file-manifest pair/ },
+    { name: 'source pair with a different build identity is rejected', target: '8.6', profile: 'currentShared', identity: '49b9a751-release-5e1e498e', expectedError: /build identity matches the selected reviewed source profile/ },
 ]) {
-    for (const [name, value] of [['missing', undefined], ['historical', historical], ['different', '0'.repeat(64)]]) {
-        test(`release WASI provenance rejects ${name} ${field} before opening a binary`, () => {
-            const dir = mkdtempSync(path.join(tmpdir(), 'phpantom-release-provenance-'));
-            try {
-                const source = {
+    test(`release WASI source contract: ${name}`, () => {
+        const dir = mkdtempSync(path.join(tmpdir(), 'phpantom-release-provenance-'));
+        try {
+            const selected = sourcePairs[profile];
+            const provenance = {
+                phase: 'B',
+                phpTarget: target,
+                buildIdentity: identity ?? selected.identity,
+                source: {
                     commit: '49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668',
                     reviewedPhaseBDiffSha256: 'e12de7944592edf7f38fc8fcf4a5a6065468600329641bd24bb8ae48d4fd260d',
-                    reviewedSourceBundleSha256: '60aad10373b97a65da73196aa28e6893a77480a21d5687ad1b140e6d74bd30a3',
-                    appliedPhaseBPatchSha256: currentPatch,
-                    appliedFileManifestSha256: currentFileManifest,
-                };
-                assert.equal(source[field], current);
-                if (value === undefined) delete source[field]; else source[field] = value;
-                const fixture = path.join(dir, 'provenance.json');
-                writeFileSync(fixture, JSON.stringify({ phase: 'B', phpTarget: '8.0', source, artifact: {path: 'deliberately-missing.wasm'} }));
-                const result = spawnSync(process.execPath, [path.join(moduleDir, 'versioned-wasi-test.mjs'), fixture], { encoding: 'utf8' });
-                assert.equal(result.status, 1);
-                assert.ok(result.stderr.includes(expectedMessage), result.stderr);
+                    appliedPhaseBPatchSha256: patch ?? selected.patch,
+                    appliedFileManifestSha256: fileManifest ?? selected.fileManifest,
+                },
+                stubs: { commit: '2049ca3cfa1feabf52db074108fe776a5713cf02' },
+                artifact: { path: 'deliberately-missing.wasm' },
+            };
+            if (missingSourceField) delete provenance.source[missingSourceField];
+            const fixture = path.join(dir, 'provenance.json');
+            writeFileSync(fixture, JSON.stringify(provenance));
+            const result = spawnSync(process.execPath, [path.join(moduleDir, 'versioned-wasi-test.mjs'), fixture], { encoding: 'utf8' });
+            assert.equal(result.status, 1);
+            if (expectedError) {
+                assert.match(result.stderr, expectedError, result.stderr);
                 assert.ok(!result.stderr.includes('ENOENT'), result.stderr);
-            } finally {
-                rmSync(dir, {recursive: true, force: true});
+            } else {
+                assert.match(result.stderr, /ENOENT/, result.stderr);
+                assert.doesNotMatch(result.stderr, /ERR_ASSERTION/);
             }
-        });
-    }
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
 }
-
 
 test('selected completion oracle rejects initial/resolved edit-only mutations', () => {
     const source = '<?php namespace App; echo \\TOKEN;';
@@ -489,7 +511,7 @@ for (const scenario of [
         const manifest={phase:'B',phpTarget:'8.0',buildIdentity:'metadata-fixture',
             source:{commit:'49b9a7513ed19cbbfb79d5d08a3f3693ffb2b668',archiveSha256:'f5861b581a5503c7bf033df82390d08fbc9a971fa769afa90a310d0c623eb59d',cargoLockSha256:'0a601fc471628943f15c4e3f97649b99417b1037cf4f824bd835e8a3a12fad1d',appliedPhaseBPatchSha256:currentPatch,appliedFileManifestSha256:currentFileManifest},
             stubs:{commit:'2049ca3cfa1feabf52db074108fe776a5713cf02'},
-            grammarInputs:{manifestSha256:'41f954da3e700aba43f53854ffc6a8c87e83793f3aae8f836b67600755c81e9d',archiveSha256:'d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8',patchSha256:'17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4',magoVersion:'1.58.2',workspaceExpectedSha256:'a'.repeat(64),workspaceLockSha256:'49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b'},
+            grammarInputs:{manifestSha256:'2912a82a9659cdeffcf186b0a44fe92da60036851dd6cde6748ed9908581dfc0',archiveSha256:'d36dc15d1cec650a36f6099ab4f7ec18fa8266f6f0677eed7831a55dfe95adc8',patchSha256:'17943125c5767923d6cf7eb5da17d85d3208ed0d814df644a57d23a520ddf7b4',magoVersion:'1.58.2',workspaceExpectedSha256:'a'.repeat(64),workspaceLockSha256:'49cbee481a57eebeaffe997a819bb3d8d47b4e3814c01483a31de9a7fec8815b'},
             artifact:{file:'deliberately-absent.wasm',bytes:0,sha256:'0'.repeat(64)}};
         scenario.change(manifest);
         const input=path.join(directory,'provenance.json');

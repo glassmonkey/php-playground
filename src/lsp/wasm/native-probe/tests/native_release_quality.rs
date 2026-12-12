@@ -186,16 +186,17 @@ fn offered(items: &[CompletionItem], symbol: &str) -> bool {
 }
 fn minimum_oracle_rows() -> Vec<Vec<&'static str>> {
     use std::collections::BTreeSet;
-    const TARGETS: [&str; 12] = [
-        "5.6", "7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5",
+    const TARGETS: [&str; 13] = [
+        "5.6", "7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6",
     ];
-    const SYMBOLS: [(&str, &str); 14] = [
+    const SYMBOLS: [(&str, &str); 15] = [
         ("class", "Attribute"),
         ("class", "Fiber"),
         ("class", "Random\\Randomizer"),
         ("constant", "JSON_THROW_ON_ERROR"),
         ("constant", "PHP_FLOAT_EPSILON"),
         ("function", "array_is_list"),
+        ("function", "clamp"),
         ("function", "intdiv"),
         ("function", "random_bytes"),
         ("function", "str_ends_with"),
@@ -212,8 +213,8 @@ fn minimum_oracle_rows() -> Vec<Vec<&'static str>> {
         .collect::<Vec<_>>();
     assert_eq!(
         rows.len(),
-        168,
-        "The independent 14-symbol/12-target oracle must be complete and nonempty"
+        195,
+        "The independent 15-symbol/13-target oracle must be complete and nonempty"
     );
     for row in &rows {
         assert_eq!(row.len(), 6);
@@ -229,7 +230,7 @@ fn minimum_oracle_rows() -> Vec<Vec<&'static str>> {
         .collect::<BTreeSet<_>>();
     assert_eq!(
         actual, expected,
-        "Every expected symbol must have exactly the 12 independent targets"
+        "Every expected symbol must have exactly the 13 independent targets"
     );
     rows
 }

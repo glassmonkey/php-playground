@@ -206,16 +206,30 @@ async fn complete(backend: &Backend, uri: &Uri, position: Position) -> Vec<Compl
 }
 #[tokio::test]
 async fn variable_suffix_and_class_alias_edits_preserve_the_independent_full_document() {
-    let rows = include_str!("fixtures/variable-alias.tsv")
+    let fixture = include_str!("fixtures/variable-alias.tsv")
         .lines()
         .collect::<Vec<_>>();
-    assert_eq!(rows.len(), 36);
+    let rows = fixture
+        .into_iter()
+        .filter(|row| !row.starts_with('#'))
+        .collect::<Vec<_>>();
+    assert_eq!(rows.len(), 37);
     assert_eq!(
         rows.iter()
             .map(|row| row.split('\t').next().unwrap())
             .collect::<std::collections::BTreeSet<_>>()
             .len(),
-        36
+        37
+    );
+    assert_eq!(
+        rows.iter()
+            .filter(|row| row.starts_with("alias-version-"))
+            .map(|row| row.split('\t').nth(13).unwrap())
+            .collect::<Vec<_>>(),
+        [
+            "5.6", "7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5",
+            "8.6"
+        ]
     );
     let mut failures = Vec::new();
     let mut checked = 0;
@@ -263,7 +277,7 @@ async fn variable_suffix_and_class_alias_edits_preserve_the_independent_full_doc
             }
         }
     }
-    assert_eq!(checked, 72);
+    assert_eq!(checked, 74);
     assert!(
         failures.is_empty(),
         "{} failures: {failures:#?}",

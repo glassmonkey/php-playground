@@ -212,6 +212,20 @@ export const reviewedPhpantomArtifacts = {
 		stubsCommit,
 		stubsArchiveSha256,
 	},
+	'8.6': {
+		phpVersion: '8.6',
+		url: '/lsp/phpantom/php-8.6.wasm',
+		sha256: 'ed1d24df2e7932db27c88aa3ae7ddebf34019d60fe60cc662f86bd36bac97769',
+		bytes: 19_915_106,
+		buildIdentity: '49b9a751-release-f51a9e1b',
+		sourceCommit,
+		sourcePatchSha256:
+			'f51a9e1b35b0eb74dfc6e08345833254a9ab50569fb5b0c32f0bf0ab8d96b756',
+		provenanceSha256:
+			'e36291b507d52a5b7d7543f9dbb92104c457ec2a7282c8228dbd7e69f960af29',
+		stubsCommit,
+		stubsArchiveSha256,
+	},
 } as const satisfies Partial<Record<Version, ReviewedArtifact>>;
 
 export function reviewedArtifactFor(

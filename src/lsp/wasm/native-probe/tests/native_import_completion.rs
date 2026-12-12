@@ -16,6 +16,7 @@ async fn import_kind_survives_trivia_without_stealing_closure_or_trait_use() {
         (8, 3),
         (8, 4),
         (8, 5),
+        (8, 6),
     ];
     let rows = include_str!("fixtures/import-completion.tsv")
         .lines()

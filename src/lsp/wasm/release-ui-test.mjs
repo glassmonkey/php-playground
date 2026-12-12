@@ -280,10 +280,10 @@ try {
 			'matrix',
 			['src/lsp/wasm/versioned-ui-test.mjs'],
 			{
-				PHPANTOM_MATRIX_VERSIONS: '8.0,8.3,8.5',
+				PHPANTOM_MATRIX_VERSIONS: '8.0,8.3,8.5,8.6',
 				PHPANTOM_MATRIX_CASES: 'all',
 			},
-			26
+			34
 		);
 	if (phase === 'all' || phase === 'review') {
 		const reviews = [];
